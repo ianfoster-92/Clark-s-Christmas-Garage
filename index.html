@@ -271,9 +271,8 @@
     button.danger { background: #b62324; }
     button.danger:hover:not(:disabled) { background: #da3633; }
     button.finale-btn { width: 100%; padding: 0.9rem; font-size: 0.98rem; font-weight: 800; background: linear-gradient(90deg, #b62324, #d29922); border: 2px solid #ffe082; }
-    .hidden { display: none !important; }
     button.finale-btn:disabled { color: rgba(255, 255, 255, 0.85); opacity: 0.65; }
-
+    .hidden { display: none !important; }
 
     /* STORY TOAST & MODALS */
     .story-toast {
@@ -316,7 +315,6 @@
       .yard-svg-wrap { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
       .yard-rivalry-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; padding: 0.5rem 0.7rem; }
       .yard-controls-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; max-height: 34vh; padding: 0.6rem 0.75rem; }
-
 
       /* Bottom-sheet style drawer on mobile */
       .side-drawer {
@@ -627,19 +625,17 @@
 
         <g id="aerial-lots-layer"></g>
         <g id="aerial-lights-layer" filter="url(#aerial-glow)"></g>
-                <!-- Town Landmarks (Water Tower & City Hall) -->
+
+        <!-- Town Landmarks (Water Tower & City Hall) -->
         <g id="aerial-landmarks">
-          <!-- Clarksville Water Tower (Top-Right) -->
           <circle cx="1095" cy="72" r="24" fill="#1e293b" stroke="#475569" stroke-width="3" />
           <text x="1095" y="76" fill="#94a3b8" font-size="8" font-weight="900" text-anchor="middle">WATER</text>
-          <!-- City Hall (Top-Left) -->
           <rect x="70" y="54" width="90" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2" />
           <text x="115" y="76" fill="#94a3b8" font-size="9" font-weight="900" text-anchor="middle">CITY HALL</text>
         </g>
 
         <!-- Installed Town-Level Decorations Layer -->
         <g id="aerial-decos-layer" filter="url(#aerial-glow)"></g>
-
 
         <g>
           <rect x="636" y="444" width="114" height="92" rx="6" fill="#020305" stroke="#7f1d1d" stroke-width="2.5" stroke-dasharray="5 4" />
@@ -1204,7 +1200,8 @@ function checkStoryEvents() {
   if (getCurrentAct() === 6) {
     showAnnouncement("act6_clarksville_modal", "🗝️🌆", "KEY TO THE CITY: WELCOME TO CLARKSVILLE!",
       "After blinding a passing 747 and uniting the entire block, the Mayor just marched up your driveway with a giant brass Key to the City! By unanimous emergency vote, the town has officially been renamed CLARKSVILLE in your honor. The satellite map is now live—light up every last street in town, leaving Gary's house as the lone dark spot visible from orbit!");
-    if (getYourLumens() >= 25000000) {
+  }
+  if (getYourLumens() >= 25000000) {
     showAnnouncement(
       "game_complete_modal",
       "🏆🛰️✨",
@@ -1212,7 +1209,6 @@ function checkStoryEvents() {
       `Astronauts aboard the ISS just radioed Houston: Clarksville is officially the brightest spot on Earth—except for one tiny, pitch-black square where Gary lives! Final Time: ${formatElapsed(state.elapsedSeconds)} | Total Strands Hung: ${state.hungStrands.toLocaleString()} | Peak Lumens: ${getYourLumens().toLocaleString()} lm. You can close this to keep playing in Endless Mode or hit Reset to try for a faster run!`
     );
   }
-}
 }
 
 function pullStrandFromPile() {
@@ -1307,7 +1303,7 @@ function completeHang(count) {
 function completeInstallDeco(decoId) {
   state.uncoveredDecos = state.uncoveredDecos.filter(id => id !== decoId);
   if (!state.installedDecos.includes(decoId)) state.installedDecos.push(decoId);
-  SFX.discover(); renderInstalledDecos(); renderDecoQueue(); checkStoryEvents(); renderStats();
+  SFX.discover(); renderInstalledDecos(); if (getCurrentAct() >= 6) renderAerialTownMap(); renderDecoQueue(); checkStoryEvents(); renderStats();
 }
 function resetBreaker() {
   if (!state.breakerTripped) return;
@@ -1567,29 +1563,6 @@ function renderAerialTownMap() {
               <circle cx="1095" cy="72" r="14" fill="#fef08a" opacity="0.85" class="twinkle" />`;
   }
   if (decoLayer) decoLayer.innerHTML = dHtml;
-}
-
-  const palette = getLightPalette(), progress = Math.min(1, getYourLumens() / 25000000);
-  halo.setAttribute("opacity", (0.25 + progress * 0.75).toFixed(2));
-  const litLotCount = Math.min(AERIAL_LOTS.length, Math.max(4, Math.ceil(AERIAL_LOTS.length * Math.min(1, progress * 1.15 + 0.15))));
-  let lotHtml = "", lightHtml = "";
-
-  AERIAL_LOTS.forEach((lot, idx) => {
-    const isLit = idx < litLotCount;
-    lotHtml += `<rect x="${lot.x}" y="${lot.y}" width="${lot.w}" height="${lot.h}" rx="5" fill="${isLit ? "rgba(250, 204, 21, 0.16)" : "#0d1320"}" stroke="${isLit ? "#fef08a" : "#1e293b"}" stroke-width="${isLit ? "1.8" : "1"}" />`;
-    lotHtml += `<rect x="${lot.x + 18}" y="${lot.y + 15}" width="${lot.w - 36}" height="${lot.h - 30}" fill="${isLit ? "#1e293b" : "#111827"}" />`;
-    if (isLit) {
-      for (let i = 0; i < 5; i++) {
-        const px = lot.x + 8 + (i / 4) * (lot.w - 16);
-        lightHtml += makeDetailedBulbHTML(px, lot.y + 6, 2.5, palette[(i + idx) % palette.length], "0.2");
-        lightHtml += makeDetailedBulbHTML(px, lot.y + lot.h - 6, 2.5, palette[(i + idx + 2) % palette.length], "0.5");
-      }
-      lightHtml += makeDetailedBulbHTML(lot.x + 6, lot.y + lot.h / 2, 2.5, palette[idx % palette.length], "0.3");
-      lightHtml += makeDetailedBulbHTML(lot.x + lot.w - 6, lot.y + lot.h / 2, 2.5, palette[(idx + 1) % palette.length], "0.6");
-    }
-  });
-  for (let i = 0; i < 16; i++) { const ang = (i / 16) * Math.PI * 2; lightHtml += makeDetailedBulbHTML(600 + Math.cos(ang) * 56, 340 + Math.sin(ang) * 56, 3.2, palette[i % palette.length], "0.2"); }
-  lotsLayer.innerHTML = lotHtml; lightsLayer.innerHTML = lightHtml;
 }
 
 function renderHouseLights() {
@@ -1917,3 +1890,4 @@ requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
+
