@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clark's Garage v12 — Block & Aerial Clarksville</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: rgba(17, 22, 31, 0.84);
+      --panel-solid: #141923;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #e6edf3;
+      --muted: #9aa4b2;
+      --green: #2ea043;
+      --red: #f85149;
+      --gold: #f0b429;
+      --blue: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* TOP FLOATING HUD */
+    .top-hud {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .hud-left { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+    .act-pill {
+      background: var(--gold); color: #000;
+      font-weight: 800; padding: 0.2rem 0.55rem;
+      border-radius: 6px; font-size: 0.74rem; text-transform: uppercase;
+    }
+    .stat-group { display: flex; flex-direction: column; }
+    .stat-label { font-size: 0.63rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1rem; font-weight: 700; line-height: 1.15; }
+    .stat-val.cash { color: #3fb950; }
+    .stat-val.time { color: #a5d6ff; font-variant-numeric: tabular-nums; }
+    .stat-val.amps { color: #3fb950; }
+    .stat-val.warn { color: var(--gold); }
+    .stat-val.danger { color: var(--red); animation: pulseText 0.7s infinite alternate; }
+    @keyframes pulseText { from { opacity: 0.6; } to { opacity: 1; } }
+
+    .mini-amp-track {
+      width: 96px; height: 5px; background: #0b0e14;
+      border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-top: 2px;
+    }
+    .mini-amp-fill { height: 100%; width: 0%; background: #2ea043; transition: width 0.2s, background 0.2s; }
+
+    .hud-center { display: flex; gap: 0.35rem; }
+    .scene-btn {
+      padding: 0.42rem 0.8rem; font-size: 0.82rem; font-weight: 700;
+      background: rgba(255,255,255,0.06); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s;
+    }
+    .scene-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+    .scene-btn.warn { border-color: var(--gold); color: #ffe082; }
+    .scene-btn.alert { border-color: var(--red); color: #ff9999; animation: pulseRed 0.8s infinite alternate; }
+    .scene-btn.deco-alert { border-color: var(--gold); color: var(--gold); }
+    .hud-right { display: flex; gap: 0.35rem; align-items: center; }
+
+    /* ACTIVE RANDOM EVENT PILL */
+    .event-pill {
+      position: fixed; top: 56px; left: 16px; z-index: 94;
+      padding: 0.4rem 0.8rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+      backdrop-filter: blur(8px); display: flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .event-pill.pos { background: rgba(20, 56, 30, 0.9); border: 1.5px solid #3fb950; color: #a7f3d0; }
+    .event-pill.neg { background: rgba(66, 20, 20, 0.9); border: 1.5px solid #f85149; color: #fecaca; }
+
+    /* GLOBAL POWER WARNING BANNER */
+    .power-alert {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      z-index: 95; padding: 0.5rem 1rem; border-radius: 8px;
+      font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.8rem;
+      cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    .power-alert.caution { background: rgba(45, 34, 10, 0.9); border: 2px solid var(--gold); color: #ffe082; }
+    .power-alert.critical { background: rgba(58, 14, 14, 0.92); border: 2px solid var(--red); color: #ffb3b0; animation: pulseRed 0.7s infinite alternate; }
+
+    /* FULL-SCREEN STAGE */
+    .stage { position: fixed; inset: 0; padding-top: 52px; width: 100vw; height: 100vh; overflow: hidden; }
+    .scene-view { width: 100%; height: 100%; position: relative; display: flex; flex-direction: column; }
+
+    /* SCENE 1: GARAGE */
+    #scene-garage {
+      background: radial-gradient(circle at 50% 15%, #1d2430 0%, #090c12 85%);
+      align-items: center; justify-content: space-between; padding: 1rem 1.5rem 1.2rem;
+    }
+    .pile-container {
+      width: 100%; max-width: 980px; flex: 1; max-height: 48vh;
+      background: linear-gradient(180deg, #0b0f17 0%, #141b26 100%);
+      border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; position: relative; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pile-container:hover { border-color: var(--gold); }
+    .pile-overlay {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(11, 14, 20, 0.9); border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.85rem;
+    }
+    .garage-room { width: 100%; max-width: 980px; perspective: 800px; margin: 0.7rem 0; }
+    .workbench-surface {
+      background: linear-gradient(180deg, #423226 0%, #2a1f17 100%);
+      border-top: 5px solid #594433; border-bottom: 14px solid #18110c;
+      border-radius: 8px; padding: 1.5rem 1.2rem; transform: rotateX(10deg);
+      box-shadow: 0 20px 35px rgba(0,0,0,0.65); position: relative; min-height: 112px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wire { position: absolute; top: 50%; left: 1.2rem; right: 1.2rem; height: 5px; background: #1d4226; transform: translateY(-50%); z-index: 1; }
+    .strand { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; position: relative; z-index: 2; gap: 9px; }
+    .batch-badge {
+      position: absolute; top: 8px; right: 12px; z-index: 4;
+      background: rgba(240, 180, 41, 0.2); border: 1px solid var(--gold);
+      color: var(--gold); font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    }
+    .tangle-box { z-index: 3; text-align: center; width: 100%; max-width: 380px; }
+    .tangle-btn {
+      background: #1f4d2e; border: 2px dashed #56d364; color: #fff;
+      padding: 0.75rem 1.2rem; font-size: 0.98rem; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%;
+    }
+    .tangle-btn:hover { background: #27633b; }
+
+    .bulb {
+      width: 32px; height: 42px; border-radius: 50% 50% 45% 45%;
+      background: #2b313a; border: 2px solid #484f58; cursor: pointer; position: relative;
+      transition: transform 0.08s; display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: rgba(255,255,255,0.65); user-select: none;
+    }
+    .bulb.size-c7 { width: 38px; height: 48px; }
+    .bulb.size-c9 { width: 44px; height: 56px; font-size: 0.8rem; }
+    .bulb::before { content: ""; position: absolute; top: -7px; width: 14px; height: 8px; background: #1d4226; border-radius: 2px; }
+    .bulb:hover:not(.checked-good):not(.fixed) { transform: scale(1.12); }
+    .bulb.checked-good { background: #26422e; border-color: #3fb950; color: #3fb950; cursor: default; }
+    .bulb.fixed { background: #355c3e; border-color: #7ee787; color: #7ee787; cursor: default; }
+    .bulb.dead-hint { border-color: var(--red); box-shadow: 0 0 12px rgba(248, 81, 73, 0.9); animation: pulseRed 0.9s infinite alternate; }
+    @keyframes pulseRed { from { box-shadow: 0 0 4px rgba(248, 81, 73, 0.45); } to { box-shadow: 0 0 14px rgba(248, 81, 73, 1); } }
+
+    .garage-footer {
+      width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center;
+      gap: 1rem; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border);
+      padding: 0.65rem 1rem; border-radius: 10px;
+    }
+
+    /* SCENE 2: YARD / BLOCK / AERIAL TOWN */
+    #scene-yard {
+      background: #060a14;
+      position: relative;
+    }
+    .yard-svg-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .yard-svg-wrap.blackout #your-house-group,
+    .yard-svg-wrap.blackout #block-expansion-group,
+    .yard-svg-wrap.blackout #aerial-lights-layer { filter: brightness(0.35) grayscale(0.5); }
+    .yard-svg-wrap.flickering #your-house-group { animation: brownoutFlicker 0.35s infinite alternate; }
+    @keyframes brownoutFlicker { 0% { filter: brightness(1); } 60% { filter: brightness(0.65); } 100% { filter: brightness(0.95); } }
+
+    svg#house-svg, svg#town-map-svg { width: 100%; height: 100%; display: block; }
+    .twinkle { animation: twinkleAnim 1.5s infinite ease-in-out alternate; }
+    @keyframes twinkleAnim { 0% { opacity: 0.65; } 100% { opacity: 1; } }
+
+    .spotlight-beam { transform-origin: 990px 440px; animation: sweepBeam 3.2s infinite ease-in-out alternate; }
+    .spotlight-beam-2 { transform-origin: 890px 440px; animation: sweepBeam2 2.8s infinite ease-in-out alternate; }
+    @keyframes sweepBeam { 0% { transform: rotate(-22deg); opacity: 0.24; } 100% { transform: rotate(22deg); opacity: 0.44; } }
+    @keyframes sweepBeam2 { 0% { transform: rotate(22deg); opacity: 0.24; } 100% { transform: rotate(-22deg); opacity: 0.44; } }
+
+    .yard-rivalry-overlay {
+      position: absolute; top: 44px; left: 16px; width: 350px; max-width: calc(100vw - 32px);
+      background: rgba(14, 19, 28, 0.85); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
+    }
+    .yard-controls-overlay {
+      position: absolute; bottom: 14px; left: 16px; width: 430px; max-width: calc(100vw - 32px);
+      max-height: 40vh; overflow-y: auto; background: rgba(14, 19, 28, 0.88); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem;
+    }
+
+    /* SCENE 3: BREAKER BOX */
+    #scene-panel {
+      background: radial-gradient(circle at 50% 40%, #1c222d 0%, #090c12 85%);
+      align-items: center; justify-content: center; padding: 1.5rem; overflow-y: auto;
+    }
+    .breaker-wrapper {
+      width: 100%; max-width: 640px; background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
+    }
+    .breaker-cabinet { background: #1c2128; border: 4px solid #3a424d; border-radius: 8px; padding: 1.2rem; margin-bottom: 1rem; }
+    .breaker-switch {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0d1117; border: 1px solid var(--border); padding: 0.85rem 1rem; border-radius: 6px; margin-bottom: 0.8rem;
+    }
+
+    /* SEMI-TRANSPARENT COLLAPSIBLE SIDE DRAWERS */
+    .side-drawer {
+      position: fixed; top: 62px; right: 12px; bottom: 12px; width: 410px; max-width: calc(100vw - 24px);
+      background: rgba(15, 20, 29, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; z-index: 90;
+      display: flex; flex-direction: column; padding: 0.9rem 1rem;
+      box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+    .side-drawer.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
+    .tabs { display: flex; gap: 0.3rem; margin-bottom: 0.7rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .tab-btn { flex: 1; background: rgba(0,0,0,0.35); color: var(--muted); border: 1px solid var(--border); padding: 0.42rem 0.2rem; font-size: 0.76rem; }
+    .tab-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+    .tab-btn.power-warn { border-color: var(--gold); color: #ffe082; }
+    #upgrades-list, #event-log-list { flex: 1; overflow-y: auto; padding-right: 4px; }
+    .upgrade-row { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; padding: 0.6rem 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .upgrade-row:first-child { border-top: none; padding-top: 0; }
+    .upg-title { font-weight: 600; font-size: 0.87rem; }
+    .upg-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.1); color: var(--blue); font-size: 0.65rem; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
+
+    /* EVENT LOG ITEMS */
+    .log-item { padding: 0.6rem 0.7rem; border-radius: 8px; margin-bottom: 0.55rem; background: rgba(0,0,0,0.35); border-left: 3px solid var(--gold); }
+    .log-item.pos { border-left-color: #3fb950; }
+    .log-item.neg { border-left-color: #f85149; }
+    .log-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .log-title { font-weight: 700; font-size: 0.84rem; color: #fff; margin-bottom: 0.2rem; }
+    .log-body { font-size: 0.78rem; color: #d0d7de; line-height: 1.35; }
+
+    /* COMMON CONTROLS */
+    .bar-track { width: 100%; height: 12px; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; margin: 0.35rem 0; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.15s; }
+    .deco-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; background: rgba(0,0,0,0.45); border: 1px solid var(--gold); border-radius: 6px; margin-top: 0.45rem; }
+
+    button { background: #238636; color: #fff; border: 1px solid rgba(255,255,255,0.12); padding: 0.46rem 0.78rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.81rem; }
+    button:hover:not(:disabled) { background: #2ea043; }
+    button:disabled { background: rgba(255,255,255,0.07); color: #6e7681; cursor: not-allowed; }
+    button.secondary { background: rgba(255,255,255,0.12); }
+    button.secondary:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
+    button.zap { background: #b08800; }
+    button.zap:hover:not(:disabled) { background: #d29922; }
+    button.danger { background: #b62324; }
+    button.danger:hover:not(:disabled) { background: #da3633; }
+    button.finale-btn { width: 100%; padding: 0.9rem; font-size: 0.98rem; font-weight: 800; background: linear-gradient(90deg, #b62324, #d29922); border: 2px solid #ffe082; }
+    .hidden { display: none !important; }
+
+    /* STORY TOAST & MODALS */
+    .story-toast {
+      position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+      max-width: 460px; width: 92vw; background: rgba(22, 31, 46, 0.96);
+      border: 2px solid var(--gold); border-radius: 10px; padding: 0.85rem 1rem; z-index: 900;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+    }
+    .story-toast.pos { border-color: #3fb950; }
+    .story-toast.neg { border-color: #f85149; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.9); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal { background: var(--panel-solid); border: 2px solid var(--gold); border-radius: 12px; max-width: 620px; width: 100%; padding: 1.4rem; box-shadow: 0 0 40px rgba(240, 180, 41, 0.25); }
+    .phase-pill { display: inline-block; background: #b62324; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 99px; margin-bottom: 0.5rem; }
+    .circuit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 0.9rem 0; }
+    .circuit-card { background: #0d1117; border: 2px solid var(--border); border-radius: 8px; padding: 0.75rem; text-align: center; }
+    .circuit-card.spiking { border-color: var(--red); background: #2b1215; animation: pulseRed 0.4s infinite alternate; }
+  </style>
+</head>
+<body>
+
+<!-- TOP FLOATING HUD -->
+<header class="top-hud">
+  <div class="hud-left">
+    <span class="act-pill" id="act-badge">ACT 1</span>
+    <div class="stat-group">
+      <span class="stat-label">Elapsed</span>
+      <span class="stat-val time" id="elapsed-time">00:00:00</span>
+    </div>
+    <div class="stat-group">
+      <span class="stat-label">Budget</span>
+      <span class="stat-val cash" id="cash-wrap">$<span id="cash">0.00</span></span>
+    </div>
+    <div class="stat-group">
+      <span class="stat-label">Strands (Ready / Hung)</span>
+      <span class="stat-val"><span id="ready-strands">0</span> / <span id="hung-strands">0</span></span>
+    </div>
+    <div class="stat-group">
+      <span class="stat-label">Curb Appeal</span>
+      <span class="stat-val">+$<span id="income-rate">0.00</span>/s</span>
+    </div>
+    <div class="stat-group">
+      <span class="stat-label">Panel (<span id="amp-pct-label">0%</span>)</span>
+      <span class="stat-val amps" id="amps-display"><span id="amps">0</span> / <span id="max-amps">60</span>A</span>
+      <div class="mini-amp-track"><div class="mini-amp-fill" id="mini-amp-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="hud-center">
+    <button id="btn-scene-garage" class="scene-btn active">🔧 Garage</button>
+    <button id="btn-scene-yard" class="scene-btn">🏠 Yard (<span id="badge-ready">0</span>)</button>
+    <button id="btn-scene-panel" class="scene-btn">⚡ Breaker Box</button>
+  </div>
+
+  <div class="hud-right">
+    <button id="toggle-admin-btn" class="secondary" title="Admin / Playtest Tools">🛠️</button>
+    <button id="toggle-log-btn" class="secondary">📜 Log (<span id="log-count">0</span>)</button>
+    <button id="toggle-drawer-btn" style="background:#1f6feb;">🛒 Upgrades</button>
+    <button id="mute-btn" class="secondary">🔊</button>
+    <button id="reset-btn" class="danger">Reset</button>
+  </div>
+</header>
+
+<!-- ACTIVE RANDOM EVENT PILL -->
+<div id="event-pill" class="event-pill hidden">
+  <span id="event-pill-text"></span>
+  <span id="event-pill-timer" style="opacity:0.85;"></span>
+</div>
+
+<!-- GLOBAL POWER ALERT -->
+<div id="power-alert-banner" class="power-alert hidden">
+  <span id="power-alert-text"></span>
+  <span style="text-decoration:underline; font-size:0.78rem; white-space:nowrap;">Fix Power →</span>
+</div>
+
+<!-- FULL-SCREEN STAGE -->
+<main class="stage">
+
+  <!-- SCENE 1: GARAGE -->
+  <section id="scene-garage" class="scene-view">
+    <div class="pile-container" id="pile-click-area" title="Click to grab a strand from the tangled mess!">
+      <svg viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; display:block;">
+        <defs>
+          <radialGradient id="garageLight" cx="50%" cy="10%" r="70%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#0b0f17" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="pileGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e462d" />
+            <stop offset="100%" stop-color="#0c1d13" />
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="860" height="240" fill="url(#garageLight)" />
+        <rect x="0" y="0" width="860" height="14" fill="#1e2430" />
+        <line x1="430" y1="14" x2="430" y2="34" stroke="#64748b" stroke-width="2.5" />
+        <polygon points="414,34 446,34 438,24 422,24" fill="#475569" />
+        <circle cx="430" cy="39" r="7" fill="#fef08a" />
+
+        <g opacity="0.85">
+          <rect x="36" y="135" width="95" height="62" rx="4" fill="#7f1d1d" stroke="#991b1b" stroke-width="2" />
+          <rect x="32" y="130" width="103" height="10" rx="2" fill="#166534" />
+          <rect x="725" y="142" width="100" height="58" rx="4" fill="#14532d" stroke="#166534" stroke-width="2" />
+          <rect x="721" y="137" width="108" height="10" rx="2" fill="#991b1b" />
+        </g>
+
+        <path d="M 65 240 Q 130 90 250 58 Q 350 18 445 24 Q 570 30 660 84 Q 745 135 795 240 Z" fill="url(#pileGrad)" stroke="#143320" stroke-width="3" />
+        <path d="M 110 240 Q 210 55 410 34 Q 590 28 730 240 Z" fill="#153521" opacity="0.9" />
+
+        <g transform="translate(210, 92) rotate(-18)">
+          <circle cx="0" cy="0" r="18" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+          <polygon points="4,-2 20,2 4,5" fill="#f97316" />
+          <circle cx="-5" cy="-5" r="2" fill="#111" /><circle cx="4" cy="-6" r="2" fill="#111" />
+          <rect x="-14" y="-22" width="28" height="6" fill="#1e293b" />
+          <rect x="-10" y="-34" width="20" height="14" fill="#1e293b" />
+        </g>
+        <g transform="translate(545, 76) rotate(14)">
+          <rect x="0" y="0" width="70" height="48" fill="#85582d" stroke="#b07a43" stroke-width="2.5" rx="3" />
+          <line x1="0" y1="12" x2="70" y2="12" stroke="#5c3b1c" stroke-width="2" />
+          <line x1="0" y1="36" x2="70" y2="36" stroke="#5c3b1c" stroke-width="2" />
+          <text x="35" y="28" fill="#fde68a" font-size="11" font-weight="900" text-anchor="middle">FRAGILE</text>
+        </g>
+        <path d="M 355 82 L 355 48 C 355 34, 375 34, 375 48" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+        <path d="M 355 82 L 355 48 C 355 34, 375 34, 375 48" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5 6" stroke-linecap="round" />
+
+        <g fill="none" stroke-linecap="round">
+          <path d="M 110 210 C 160 80, 270 160, 320 55 C 370 150, 480 40, 560 120 C 620 180, 680 95, 735 200" stroke="#2d6a4f" stroke-width="3.5" />
+          <path d="M 150 220 C 210 120, 310 50, 390 140 C 460 65, 550 155, 640 85 C 690 120, 720 180, 760 225" stroke="#1b4332" stroke-width="4" />
+          <path d="M 185 180 C 245 70, 340 120, 430 45 C 510 110, 590 60, 675 165" stroke="#40916c" stroke-width="2.5" />
+          <path d="M 280 195 C 330 130, 410 165, 470 95 C 515 135, 565 115, 610 185" stroke="#ea580c" stroke-width="3.5" opacity="0.85" />
+        </g>
+        <g>
+          <circle cx="170" cy="148" r="4.5" fill="#f85149" /><circle cx="195" cy="122" r="4.5" fill="#f0b429" />
+          <circle cx="240" cy="105" r="4.5" fill="#58a6ff" /><circle cx="275" cy="138" r="4.5" fill="#3fb950" />
+          <circle cx="310" cy="74" r="4.5" fill="#f85149" /><circle cx="342" cy="112" r="4.5" fill="#f778ba" />
+          <circle cx="385" cy="60" r="4.5" fill="#f0b429" /><circle cx="425" cy="94" r="4.5" fill="#3fb950" />
+          <circle cx="465" cy="58" r="4.5" fill="#58a6ff" /><circle cx="495" cy="115" r="4.5" fill="#f85149" />
+          <circle cx="525" cy="84" r="4.5" fill="#f0b429" /><circle cx="580" cy="142" r="4.5" fill="#3fb950" />
+          <circle cx="630" cy="118" r="4.5" fill="#58a6ff" /><circle cx="670" cy="155" r="4.5" fill="#f85149" />
+          <circle cx="410" cy="148" r="4.5" fill="#f778ba" /><circle cx="330" cy="162" r="4.5" fill="#f0b429" />
+        </g>
+      </svg>
+
+      <div class="pile-overlay">
+        <span><strong>Next Buried Deco:</strong> <span id="next-deco-label" style="color:var(--gold);">Fra-Gee-Lay Leg Lamp (0/5 pulled)</span></span>
+        <button id="pull-strand-btn" style="padding:0.4rem 0.85rem;">🪢 Grab <span id="pull-batch-label">1</span> Strand from Pile</button>
+      </div>
+    </div>
+
+    <div class="garage-room">
+      <div class="workbench-surface">
+        <div class="batch-badge hidden" id="batch-badge">BATCH: 2x STRANDS</div>
+        <div class="wire hidden" id="bench-wire"></div>
+        <div class="strand" id="strand-container"></div>
+
+        <div id="empty-bench-msg" style="z-index:3; color:var(--gold); font-weight:700; font-size:1rem;">
+          👆 Click the Giant Pile above to yank out tangled strands!
+        </div>
+
+        <div id="tangle-box" class="tangle-box hidden">
+          <button id="detangle-btn" class="tangle-btn">🧶 Untangle Knot (0 / 5)</button>
+          <div class="bar-track" style="height:8px; margin-top:0.5rem;">
+            <div class="bar-fill" id="detangle-bar" style="background:#56d364;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="garage-footer">
+      <div style="font-size:0.83rem; color:var(--muted);">
+        Specs: <strong id="spec-label" style="color:#fff;">10-Bulb Warm White Mini</strong> &nbsp;|&nbsp;
+        Batch: <strong id="batch-size-label" style="color:var(--gold);">1x</strong> &nbsp;|&nbsp;
+        Detangle: <strong id="tangle-clicks-label" style="color:#fff;">5</strong> clicks &nbsp;|&nbsp;
+        Test: <strong id="bulbs-per-click-label" style="color:#fff;">1</strong>/click &nbsp;|&nbsp;
+        Dead left: <strong id="dead-left" style="color:var(--red);">0</strong>
+      </div>
+      <button id="zap-btn" class="zap hidden">⚡ LightKeeper Zap (Ready)</button>
+    </div>
+  </section>
+
+  <!-- SCENE 2: YARD (ACT 1-4), WHOLE BLOCK (ACT 5), & AERIAL CLARKSVILLE MAP (ACT 6) -->
+  <section id="scene-yard" class="scene-view hidden">
+    <div class="yard-svg-wrap" id="yard-wrap">
+
+      <!-- ACT 1–5: STREET VIEW SVG (FIXED ZOOM WITH xMidYMax meet!) -->
+      <svg id="house-svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#04070f" />
+            <stop offset="100%" stop-color="#0d192e" />
+          </linearGradient>
+          <filter id="bulb-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2.0" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="beamGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Wide Sky & Snowy Ground -->
+        <rect x="-1000" y="-300" width="3400" height="750" fill="url(#nightSkyGrad)" />
+        <circle cx="640" cy="40" r="28" fill="#fef3c7" opacity="0.88" />
+        <g fill="#fff" opacity="0.65">
+          <circle cx="-350" cy="30" r="2" /><circle cx="-120" cy="60" r="1.8" /><circle cx="110" cy="50" r="2" />
+          <circle cx="280" cy="36" r="1.6" /><circle cx="460" cy="60" r="1.5" /><circle cx="850" cy="45" r="2" />
+          <circle cx="1080" cy="58" r="1.8" /><circle cx="1450" cy="35" r="2" /><circle cx="1680" cy="65" r="1.8" />
+        </g>
+        <rect x="-1000" y="445" width="3400" height="350" fill="#d8e6f2" />
+        <ellipse cx="640" cy="465" rx="1600" ry="34" fill="#e6f0f9" />
+
+        <!-- ACT 5: THE WHOLE BLOCK (4 NEIGHBORING HOUSES ON THE STREET) -->
+        <g id="block-expansion-group" class="hidden">
+          <!-- Far Left House (-380..-130) -->
+          <rect x="-380" y="255" width="250" height="190" fill="#161f2e" stroke="#283548" stroke-width="2" />
+          <polygon points="-400,258 -255,155 -110,258" fill="#101726" stroke="#283548" stroke-width="2" />
+          <g fill="#f0b429" opacity="0.35"><rect x="-340" y="285" width="40" height="36" /><rect x="-210" y="285" width="40" height="36" /><rect x="-340" y="365" width="44" height="40" /><rect x="-214" y="365" width="44" height="40" /></g>
+          <rect x="-275" y="370" width="40" height="75" fill="#2e1d18" />
+
+          <!-- Mid Left House (-100..80) -->
+          <rect x="-100" y="270" width="180" height="175" fill="#182233" stroke="#283548" stroke-width="2" />
+          <polygon points="-115,273 -10,185 95,273" fill="#111827" stroke="#283548" stroke-width="2" />
+          <g fill="#f0b429" opacity="0.35"><rect x="-74" y="300" width="36" height="34" /><rect x="18" y="300" width="36" height="34" /></g>
+          <rect x="-28" y="375" width="36" height="70" fill="#2e1d18" />
+
+          <!-- Mid Right House (1290..1500) -->
+          <rect x="1290" y="265" width="210" height="180" fill="#172030" stroke="#283548" stroke-width="2" />
+          <polygon points="1275,268 1395,170 1515,268" fill="#101726" stroke="#283548" stroke-width="2" />
+          <g fill="#f0b429" opacity="0.35"><rect x="1325" y="295" width="40" height="36" /><rect x="1425" y="295" width="40" height="36" /></g>
+          <rect x="1375" y="370" width="40" height="75" fill="#2e1d18" />
+
+          <!-- Far Right House (1540..1780) -->
+          <rect x="1540" y="250" width="240" height="195" fill="#151e2c" stroke="#283548" stroke-width="2" />
+          <polygon points="1520,253 1660,150 1800,253" fill="#0e1522" stroke="#283548" stroke-width="2" />
+          <g fill="#f0b429" opacity="0.35"><rect x="1575" y="280" width="42" height="36" /><rect x="1700" y="280" width="42" height="36" /><rect x="1575" y="362" width="46" height="40" /><rect x="1696" y="362" width="46" height="40" /></g>
+          <rect x="1640" y="368" width="40" height="77" fill="#2e1d18" />
+
+          <!-- Block Lights progressively fill all 4 neighboring houses! -->
+          <g id="block-lights-layer" filter="url(#bulb-glow)"></g>
+        </g>
+
+        <!-- YOUR HOUSE (LEFT) -->
+        <g id="your-house-group">
+          <text x="300" y="542" fill="#1e293b" font-size="16" font-weight="800" text-anchor="middle">YOUR HOUSE</text>
+          <polygon points="470,240 555,262 555,434 470,445" fill="#0f1624" stroke="#1e293b" stroke-width="2" />
+          <polygon points="300,115 470,240 568,262 395,134" fill="#0a0f1a" stroke="#1e293b" stroke-width="2" />
+          <rect x="130" y="240" width="340" height="205" fill="#172030" stroke="#283548" stroke-width="2.5" />
+          <polygon points="105,245 300,115 495,245" fill="#101726" stroke="#283548" stroke-width="2.5" />
+          <polygon points="484,340 542,350 542,435 484,442" fill="#1e293b" stroke="#334155" stroke-width="2" />
+          <rect x="272" y="358" width="56" height="87" fill="#2e1d18" stroke="#422a22" stroke-width="2" />
+          <circle cx="318" cy="404" r="3" fill="#f0b429" />
+          <g fill="#f0b429" opacity="0.35">
+            <rect x="165" y="268" width="50" height="46" rx="2" />
+            <rect x="275" y="268" width="50" height="46" rx="2" />
+            <rect x="385" y="268" width="50" height="46" rx="2" />
+            <rect x="165" y="360" width="60" height="52" rx="2" />
+            <rect x="375" y="360" width="60" height="52" rx="2" />
+          </g>
+          <ellipse cx="185" cy="448" rx="48" ry="18" fill="#0f291e" />
+          <ellipse cx="415" cy="448" rx="48" ry="18" fill="#0f291e" />
+          <polygon points="65,450 25,450 65,310 105,450" fill="#0c261c" />
+          <polygon points="584,450 550,450 584,330 618,450" fill="#0c261c" />
+
+          <g id="house-lights-layer" filter="url(#bulb-glow)"></g>
+          <g id="your-decos-layer"></g>
+        </g>
+
+        <!-- PROPERTY LINE FENCE -->
+        <g fill="#64748b" opacity="0.75">
+          <rect x="638" y="408" width="6" height="44" />
+          <rect x="652" y="408" width="6" height="44" />
+          <rect x="666" y="408" width="6" height="44" />
+          <rect x="632" y="420" width="46" height="4" />
+          <rect x="632" y="436" width="46" height="4" />
+        </g>
+
+        <!-- NEIGHBOR GARY'S HOUSE (RIGHT - STAYS PITCH BLACK IN ACT 5!) -->
+        <g id="gary-house-group">
+          <text x="955" y="542" fill="#7f1d1d" font-size="16" font-weight="800" text-anchor="middle">GARY'S HOUSE</text>
+          <polygon points="1115,244 1196,266 1196,434 1115,445" fill="#181b24" stroke="#2b3040" stroke-width="2" />
+          <polygon points="945,126 1115,244 1208,266 1038,146" fill="#12141c" stroke="#2b3040" stroke-width="2" />
+          <rect x="775" y="244" width="340" height="201" fill="#1f2430" stroke="#333b4d" stroke-width="2.5" />
+          <polygon points="752,248 945,126 1138,248" fill="#151924" stroke="#333b4d" stroke-width="2.5" />
+          <rect x="917" y="360" width="56" height="85" fill="#2c1d18" />
+          <g fill="#93c5fd" opacity="0.18">
+            <rect x="810" y="272" width="48" height="44" rx="2" />
+            <rect x="921" y="272" width="48" height="44" rx="2" />
+            <rect x="1032" y="272" width="48" height="44" rx="2" />
+            <rect x="810" y="362" width="58" height="50" rx="2" />
+            <rect x="1022" y="362" width="58" height="50" rx="2" />
+          </g>
+          <ellipse cx="830" cy="448" rx="46" ry="18" fill="#0f291e" />
+          <ellipse cx="1060" cy="448" rx="46" ry="18" fill="#0f291e" />
+          <polygon points="718,450 684,450 718,332 752,450" fill="#0c261c" />
+          <polygon points="1225,450 1190,450 1225,326 1260,450" fill="#0c261c" />
+
+          <g id="gary-lights-layer" filter="url(#bulb-glow)"></g>
+          <g id="gary-props-layer"></g>
+        </g>
+      </svg>
+
+      <!-- ACT 6: AERIAL MAP OF CLARKSVILLE (BLINDINGLY BRIGHT TOWN + 1 BLACKOUT LOT FOR GARY!) -->
+      <svg id="town-map-svg" class="hidden" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="aerial-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <radialGradient id="cityHalo" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#f0b429" stop-opacity="0.22" />
+            <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#050811" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Satellite Night Map Background -->
+        <rect x="0" y="0" width="1200" height="680" fill="#060911" />
+        <rect id="aerial-city-halo" x="0" y="0" width="1200" height="680" fill="url(#cityHalo)" opacity="0.2" />
+
+        <!-- Town Title Banner -->
+        <text x="600" y="38" fill="#fef08a" font-size="22" font-weight="900" letter-spacing="4" text-anchor="middle">
+          SATELLITE VIEW: CLARKSVILLE, USA
+        </text>
+
+        <!-- Aerial Road Grid (Avenues & Streets) -->
+        <g stroke="#1e293b" stroke-width="16" stroke-linecap="round">
+          <line x1="80" y1="120" x2="1120" y2="120" />
+          <line x1="80" y1="260" x2="1120" y2="260" />
+          <line x1="80" y1="420" x2="1120" y2="420" />
+          <line x1="80" y1="560" x2="1120" y2="560" />
+
+          <line x1="180" y1="70" x2="180" y2="620" />
+          <line x1="420" y1="70" x2="420" y2="620" />
+          <line x1="600" y1="70" x2="600" y2="620" />
+          <line x1="780" y1="70" x2="780" y2="620" />
+          <line x1="1020" y1="70" x2="1020" y2="620" />
+        </g>
+
+        <!-- Town Square Roundabout (Center) -->
+        <circle cx="600" cy="340" r="56" fill="#0f172a" stroke="#334155" stroke-width="6" />
+        <text x="600" y="344" fill="#94a3b8" font-size="10" font-weight="800" text-anchor="middle">CLARK SQ.</text>
+
+        <!-- Dynamically Populated Town Lots & Lights -->
+        <g id="aerial-lots-layer"></g>
+        <g id="aerial-lights-layer" filter="url(#aerial-glow)"></g>
+
+        <!-- GARY'S DISTINCT BLACKOUT LOT (ALWAYS PITCH BLACK!) -->
+        <g>
+          <rect x="636" y="444" width="114" height="92" rx="6" fill="#020305" stroke="#7f1d1d" stroke-width="2.5" stroke-dasharray="5 4" />
+          <rect x="665" y="468" width="56" height="36" fill="#0c0f14" stroke="#1f2937" stroke-width="1.5" />
+          <text x="693" y="524" fill="#ef4444" font-size="11" font-weight="900" text-anchor="middle">GARY (DARK)</text>
+        </g>
+
+        <!-- YOUR HOUSE LOT (BLINDINGLY BRIGHT EPICENTER NEXT TO GARY) -->
+        <g filter="url(#aerial-glow)">
+          <rect x="450" y="444" width="114" height="92" rx="6" fill="rgba(250, 204, 21, 0.25)" stroke="#fef08a" stroke-width="2.5" />
+          <rect x="476" y="466" width="62" height="40" fill="#fef08a" />
+          <text x="507" y="524" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle">YOUR HOUSE</text>
+        </g>
+      </svg>
+
+    </div>
+
+    <!-- FLOATING RIVALRY / EXPANSION METER -->
+    <div class="yard-rivalry-overlay">
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700;">
+        <span style="color:#58a6ff;">You: <span id="your-lumens">0</span> lm</span>
+        <span style="color:#f85149;"><span id="rival-label">Gary</span>: <span id="gary-lumens">5,000</span> lm</span>
+      </div>
+      <div class="bar-track" style="height:10px;">
+        <div class="bar-fill" id="rivalry-bar" style="background:linear-gradient(90deg,#2ea043,#58a6ff);"></div>
+      </div>
+      <div style="font-size:0.74rem; color:var(--muted);" id="gary-status">Gary is at 5,000 lm already. You're way behind!</div>
+    </div>
+
+    <!-- FLOATING HANG CONTROLS & DECORATIONS -->
+    <div class="yard-controls-overlay">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <button id="hang-btn" style="padding:0.55rem 0.95rem;">🪜 Hang Strand</button>
+        <span style="font-size:0.78rem; color:var(--muted);">Auto: <strong id="auto-hang-status" style="color:#fff;">Locked</strong></span>
+      </div>
+      <div style="font-size:0.75rem; color:var(--muted); margin-top:0.35rem;">
+        +$<span id="strand-inc-label">0.015</span>/s &amp; <span id="amps-per-strand">3.0</span>A per strand
+      </div>
+      <div class="bar-track" style="height:8px; margin-bottom:0.3rem;">
+        <div class="bar-fill" id="hang-progress" style="background:linear-gradient(90deg,#2ea043,#58a6ff);"></div>
+      </div>
+      <div id="deco-queue-area"></div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: BREAKER BOX & ACT 4 FINALE -->
+  <section id="scene-panel" class="scene-view hidden">
+    <div class="breaker-wrapper">
+      <h2 style="margin:0 0 0.35rem;">Main Electrical Panel (Garage Wall)</h2>
+      <p style="color:var(--muted); font-size:0.85rem; margin:0 0 1rem;">
+        Keep your load below Max Amps or the Main Breaker will trip and cut Curb Appeal income to $0. Upgrade your Power grid in the ⚡ Power tab!
+      </p>
+
+      <div class="breaker-cabinet">
+        <div class="breaker-switch">
+          <div>
+            <strong>MAIN 240V BREAKER</strong>
+            <div class="upg-desc" id="breaker-status-text">Status: ONLINE — Power flowing smoothly.</div>
+          </div>
+          <button id="reset-breaker-btn" class="danger" disabled>ONLINE</button>
+        </div>
+
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">
+          Panel Thermal Load: <strong id="thermal-pct">0%</strong> (Trips at 100% if overloaded)
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="thermal-bar" style="background:linear-gradient(90deg,#f0b429,#f85149);"></div>
+        </div>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.35); border:1px solid var(--gold); border-radius:8px; padding:1rem;">
+        <h3 style="margin:0 0 0.35rem; font-size:1rem; color:var(--gold);">📺 Act 4: 30-Second Auxiliary Nuclear Finale</h3>
+        <p style="color:var(--muted); font-size:0.83rem; margin:0 0 0.8rem;">
+          Reach <strong>500,000 Lumens</strong> to beat Gary and unlock <strong>Act 5: The Whole Block</strong> and <strong>Act 6: Aerial Clarksville</strong>!
+        </p>
+        <button id="start-finale-btn" class="finale-btn" disabled>🔒 LOCKED — BEAT GARY FIRST</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- UPGRADES SIDE DRAWER -->
+<aside id="upgrade-drawer" class="side-drawer">
+  <div class="drawer-header">
+    <strong style="font-size:1rem;">🛒 Upgrades</strong>
+    <button id="close-drawer-btn" class="secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Hide ✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="checking">🔧 Check</button>
+    <button class="tab-btn" data-tab="hanging">🪜 Hang</button>
+    <button class="tab-btn" data-tab="lights">✨ Lights</button>
+    <button class="tab-btn" data-tab="power" id="tab-btn-power">⚡ Power</button>
+  </div>
+  <div id="upgrades-list"></div>
+</aside>
+
+<!-- EVENT LOG SIDE DRAWER -->
+<aside id="log-drawer" class="side-drawer collapsed">
+  <div class="drawer-header">
+    <strong style="font-size:1rem;">📜 Neighborhood Event Log</strong>
+    <button id="close-log-btn" class="secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Hide ✕</button>
+  </div>
+  <div id="event-log-list">
+    <div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:1.5rem 0;">
+      Events, discoveries, and neighbor drama will appear here so you never miss them.
+    </div>
+  </div>
+</aside>
+
+<!-- BIG MILESTONE ANNOUNCEMENT MODAL (ACT 5 & ACT 6) -->
+<div id="announcement-modal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:540px; text-align:center;">
+    <div id="ann-icon" style="font-size:3rem; margin-bottom:0.4rem;">🏘️</div>
+    <h2 id="ann-title" style="color:var(--gold); margin:0 0 0.7rem;">THE NEIGHBORHOOD RALLIES!</h2>
+    <p id="ann-body" style="color:#e6edf3; font-size:0.95rem; line-height:1.55; margin:0 0 1.2rem;"></p>
+    <button onclick="document.getElementById('announcement-modal').classList.add('hidden')" style="padding:0.75rem 1.8rem; font-size:0.95rem;">
+      Let's Light It Up! 🎄
+    </button>
+  </div>
+</div>
+
+<!-- ADMIN / PLAYTEST MODAL -->
+<div id="admin-modal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+      <h2 style="margin:0; color:var(--gold);">🛠️ Admin / Playtest Tools</h2>
+      <button onclick="document.getElementById('admin-modal').classList.add('hidden')" class="secondary">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0.65rem;">
+      <button id="admin-inf-money-btn" class="zap" style="padding:0.7rem;">💰 Toggle Infinite Money: OFF</button>
+      <button id="admin-add-strands-btn" class="secondary" style="padding:0.7rem;">🪢 +150 Ready Strands (and Pulled Count)</button>
+      <button id="admin-unlock-block-btn" class="secondary" style="padding:0.7rem;">🏘️ Jump to Act 5 (Whole Block Zoom-Out)</button>
+      <button id="admin-unlock-town-btn" class="secondary" style="padding:0.7rem;">🌆 Jump to Act 6 (Aerial Clarksville Map)</button>
+      <button id="admin-trigger-event-btn" class="secondary" style="padding:0.7rem;">🎲 Trigger Random Pop-Culture Event Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- POP-CULTURE STORY / EVENT TOAST -->
+<div id="story-toast" class="story-toast hidden">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+    <strong id="toast-title" style="color:var(--gold); font-size:0.92rem;">🎄 Neighborhood Update</strong>
+    <button onclick="dismissToast()" class="secondary" style="padding:0.15rem 0.5rem; font-size:0.75rem;">✕</button>
+  </div>
+  <div id="toast-body" style="font-size:0.84rem; line-height:1.4; color:#e6edf3;"></div>
+</div>
+
+<!-- ACT 4 FINALE MODAL -->
+<div id="finale-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <span class="phase-pill" id="finale-phase-pill">PHASE 1: VOLTAGE SPIKES</span>
+        <h2 style="color:var(--gold); margin:0;">📺 LIVE ON CHANNEL 11!</h2>
+      </div>
+      <div style="font-size:1.7rem; font-weight:800; color:#fff;"><span id="finale-timer">30.0</span>s</div>
+    </div>
+    <p style="color:var(--muted); font-size:0.85rem; margin:0.35rem 0 0.8rem;" id="finale-phase-desc">
+      Stabilize spiking circuits! Keep Grid Load below 100%.
+    </p>
+
+    <div style="font-size:0.85rem; font-weight:700; display:flex; justify-content:space-between;">
+      <span>Substation Grid Load</span>
+      <span id="grid-load-text" style="color:var(--gold);">25%</span>
+    </div>
+    <div class="bar-track" style="height:18px;">
+      <div class="bar-fill" id="grid-load-bar" style="background:linear-gradient(90deg,#2ea043,#f0b429,#f85149); width:25%;"></div>
+    </div>
+
+    <div class="circuit-grid" id="finale-circuits">
+      <div class="circuit-card" id="circ-0">
+        <strong>Roof &amp; Eaves</strong>
+        <div class="upg-desc" id="circ-stat-0">Stable</div>
+        <button style="margin-top:0.5rem; width:100%;" onclick="stabilizeCircuit(0)">Stabilize</button>
+      </div>
+      <div class="circuit-card" id="circ-1">
+        <strong>Yard &amp; Bushes</strong>
+        <div class="upg-desc" id="circ-stat-1">Stable</div>
+        <button style="margin-top:0.5rem; width:100%;" onclick="stabilizeCircuit(1)">Stabilize</button>
+      </div>
+      <div class="circuit-card" id="circ-2">
+        <strong>Mega-Tree</strong>
+        <div class="upg-desc" id="circ-stat-2">Stable</div>
+        <button style="margin-top:0.5rem; width:100%;" onclick="stabilizeCircuit(2)">Stabilize</button>
+      </div>
+    </div>
+
+    <div id="finale-surge-box" class="hidden" style="margin:1rem 0;">
+      <button id="mash-breaker-btn" class="finale-btn" style="padding:1.2rem; font-size:1.15rem;">
+        ⚡ MASH TO HOLD MASTER BREAKER! (-7% LOAD) ⚡
+      </button>
+    </div>
+
+    <div style="display:flex; gap:0.7rem;">
+      <button id="vent-heat-btn" class="secondary" style="flex:1; padding:0.75rem;">💨 Vent Panel Heat (-10% Load)</button>
+      <button id="gen-boost-btn" class="zap" style="flex:1; padding:0.75rem;">⛽ Cousin Eddie's Gen (-30% Load)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 1. WEB AUDIO SYNTH
+// ==========================================
+let audioCtx = null;
+let muted = false;
+function playTone(freq, type = "sine", duration = 0.07, vol = 0.06) {
+  if (muted) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+const SFX = {
+  clickGood: () => playTone(520, "triangle", 0.04, 0.05),
+  untangle:  () => playTone(340, "sine", 0.04, 0.05),
+  beepDead:  () => playTone(880, "sine", 0.05, 0.04),
+  fixDead:   () => { playTone(210, "sawtooth", 0.06, 0.05); setTimeout(() => playTone(640, "sine", 0.07, 0.06), 50); },
+  strandLit: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.12, 0.06), i * 50)); },
+  hangDone:  () => { playTone(392, "sine", 0.08, 0.07); setTimeout(() => playTone(587, "sine", 0.11, 0.07), 65); },
+  upgrade:   () => { playTone(440, "square", 0.05, 0.04); setTimeout(() => playTone(880, "square", 0.09, 0.04), 55); },
+  discover:  () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, "sine", 0.15, 0.08), i * 75)); },
+  eventPos:  () => { [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, "sine", 0.12, 0.07), i * 65)); },
+  eventNeg:  () => { [310, 260, 210].forEach((f, i) => setTimeout(() => playTone(f, "sawtooth", 0.12, 0.05), i * 80)); },
+  warnBeep:  () => { playTone(300, "sawtooth", 0.09, 0.06); setTimeout(() => playTone(240, "sawtooth", 0.12, 0.06), 100); },
+  trip:      () => { playTone(120, "sawtooth", 0.25, 0.1); setTimeout(() => playTone(80, "sawtooth", 0.3, 0.1), 150); },
+  win:       () => { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, "triangle", 0.2, 0.08), i * 90)); }
+};
+
+// ==========================================
+// 2. 16 RANDOM POP-CULTURE CHRISTMAS EVENTS
+// ==========================================
+const RANDOM_EVENTS = [
+  { type: "pos", label: "🧝 Buddy's Syrup Rush (2x Auto Speed)", title: "🧝 Elf: Maple Syrup Overdrive!", body: "Buddy the Elf chugged a bottle of maple syrup in your garage! All auto-testing & auto-hanging is 2x faster for 20 seconds!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
+  { type: "pos", label: "🏢 Nakatomi Vents (+25% Income)", title: "🏢 Die Hard: Yippee-Ki-Yay!", body: "You crawled through the attic vents and found heavy-duty fuses! Panel thermal load cleared & +25% Curb Appeal for 25s!", duration: 25, incomeMult: 1.25, speedMult: 1.0, onStart: () => { state.thermalLoad = 0; } },
+  { type: "pos", label: "🦌 Rudolph Fog Bonus (+50% Income)", title: "🦌 Rudolph: Foggy Night Tonight!", body: "Thick fog rolled into the cul-de-sac and your glowing red bulbs are guiding traffic! +50% Curb Appeal income for 25 seconds!", duration: 25, incomeMult: 1.50, speedMult: 1.0 },
+  { type: "pos", label: "⛄ Frosty Crowd (+40% Income)", title: "⛄ Frosty Came to Life!", body: "Frosty started dancing on your front lawn and drew a huge crowd of carolers! +40% Curb Appeal income for 20 seconds!", duration: 20, incomeMult: 1.40, speedMult: 1.0 },
+  { type: "pos", label: "🎃 Sandy Claws (+45% Income)", title: "🎃 Nightmare Before Christmas!", body: "Jack Skellington swooped over in a skeletal sleigh! Spooky-festive tourists flooded the street: +45% Curb Appeal for 22 seconds!", duration: 22, incomeMult: 1.45, speedMult: 1.0 },
+  { type: "pos", label: "👻 Ghost of Present (+50% Income)", title: "👻 A Christmas Carol!", body: "\"Come in, and know me better, man!\" The Ghost of Christmas Present blessed your block with generosity: +50% income for 20s & a cash tip!", duration: 20, incomeMult: 1.50, speedMult: 1.0, onStart: () => { const tip = Math.max(5, getTotalIncome() * 15); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
+  { type: "pos", label: "🥁 Little Drummer Boy (2x Speed)", title: "🥁 Pa-Rum-Pum-Pum-Pum!", body: "A rhythmic drumbeat echoed down the street and got your whole crew in sync! 2x auto-checking & auto-hanging speed for 20s!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
+  { type: "pos", label: "🏡 The Holiday Tip", title: "🏡 The Holiday: Cottage Swap!", body: "A charming British film composer swapped houses down the street and adores your display! He dropped a generous tip!", duration: 0, onStart: () => { const tip = Math.max(1.50, getTotalIncome() * 18); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
+  { type: "pos", label: "🚂 Polar Express Tip", title: "🚂 Polar Express: All Aboard!", body: "A massive steam train rattled past the cul-de-sac and passengers tossed hot cocoa money onto your lawn!", duration: 0, onStart: () => { const tip = Math.max(2.00, getTotalIncome() * 22); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
+  { type: "neg", label: "🦎 Gremlins in Panel (-20% Income)", title: "🦎 Gremlins: Fed After Midnight!", body: "Gizmo warned you! A Gremlin chewed through a junction box: +20% panel thermal load & -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(92, state.thermalLoad + 20); } },
+  { type: "neg", label: "🚰 Wet Bandits (-25% Income)", title: "🚰 Home Alone: The Wet Bandits Strike!", body: "Harry & Marv left your outdoor faucet running! A frozen extension cord cuts Curb Appeal income by 25% for 20 seconds.", duration: 20, incomeMult: 0.75, speedMult: 1.0 },
+  { type: "neg", label: "🌲 Charlie Brown Tree (-20% Income)", title: "🌲 A Charlie Brown Christmas!", body: "One heavy ornament made your yard pine droop sideways. Kinda charming, but Curb Appeal dips 20% for 15 seconds.", duration: 15, incomeMult: 0.80, speedMult: 1.0 },
+  { type: "neg", label: "🐭 Mouse King (-15% Income)", title: "🐭 The Nutcracker: Mouse King Attack!", body: "The Mouse King nibbled a garage power strip! Panel thermal load bumped +15% and income dips 15% for 15 seconds.", duration: 15, incomeMult: 0.85, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(90, state.thermalLoad + 15); } },
+  { type: "neg", label: "👅 Triple-Dog-Dare (-20% Income)", title: "👅 A Christmas Story: Stuck Tongue!", body: "A neighborhood kid got his tongue stuck to your light pole! Paramedics blocked the cul-de-sac: -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0 },
+  { type: "neg", label: "💚 Grinch Sighting (-25% Income)", title: "💚 How the Grinch Stole a Bulb!", body: "A suspiciously green guy in a Santa suit tried to unplug your bushes! Chasing him off costs 25% Curb Appeal for 15 seconds.", duration: 15, incomeMult: 0.75, speedMult: 1.0 },
+  { type: "neg", label: "🐿️ Squirrel in the Tree (-25% Speed)", title: "🐿️ Christmas Vacation: Squirrel!", body: "A squirrel jumped out of the garage pile! Everyone scattered — auto-testing & auto-hanging slowed by 25% for 15 seconds.", duration: 15, incomeMult: 1.0, speedMult: 0.75 }
+];
+
+// ==========================================
+// 3. PROCEDURAL SEGMENTS: YOUR HOUSE + WHOLE BLOCK (EXCLUDING GARY!)
+// ==========================================
+function buildHouseSegments() {
+  const segs = [];
+  const addSplit = (x1, y1, x2, y2, parts, bulbsPerPart) => {
+    for (let p = 0; p < parts; p++) {
+      const t0 = p / parts, t1 = (p + 1) / parts;
+      segs.push({ x1: x1 + (x2 - x1) * t0, y1: y1 + (y2 - y1) * t0, x2: x1 + (x2 - x1) * t1, y2: y1 + (y2 - y1) * t1, count: bulbsPerPart });
+    }
+  };
+  addSplit(105, 245, 495, 245, 4, 8);
+  for (let row = 0; row < 3; row++) {
+    const dy = row * 7 - 7, inset = row === 0 ? 12 : (row === 1 ? 4 : 8);
+    addSplit(137 + inset, 448 + dy, 233 - inset, 448 + dy, 1, 7);
+    addSplit(367 + inset, 448 + dy, 463 - inset, 448 + dy, 1, 7);
+  }
+  addSplit(130, 342, 470, 342, 4, 7);
+  addSplit(105, 245, 300, 115, 3, 7);
+  addSplit(300, 115, 495, 245, 3, 7);
+  addSplit(472, 242, 566, 262, 2, 6);
+  addSplit(302, 116, 395, 134, 2, 6);
+
+  for (let tier = 0; tier < 6; tier++) {
+    const frac = tier / 6, y = 445 - frac * 120, halfW = (1 - frac) * 38;
+    addSplit(65 - halfW, y, 65 + halfW, y, 1, Math.max(3, Math.round(8 - tier)));
+  }
+  for (let tier = 0; tier < 5; tier++) {
+    const frac = tier / 5, y = 445 - frac * 102, halfW = (1 - frac) * 32;
+    addSplit(584 - halfW, y, 584 + halfW, y, 1, Math.max(3, Math.round(7 - tier)));
+  }
+
+  const windows = [
+    [165, 268, 215, 314], [275, 268, 325, 314], [385, 268, 435, 314],
+    [165, 360, 225, 412], [375, 360, 435, 412]
+  ];
+  windows.forEach(([x1, y1, x2, y2]) => { addSplit(x1, y1, x2, y1, 1, 5); addSplit(x1, y2, x2, y2, 1, 5); });
+  addSplit(272, 358, 328, 358, 1, 6); addSplit(272, 358, 272, 444, 1, 6); addSplit(328, 358, 328, 444, 1, 6);
+  addSplit(484, 340, 542, 350, 1, 6);
+
+  for (let r = 1; r <= 9; r++) {
+    const frac = r / 10, y = 242 - frac * 118, halfW = (1 - frac) * 182;
+    const parts = halfW > 110 ? 3 : (halfW > 55 ? 2 : 1);
+    addSplit(300 - halfW, y, 300 + halfW, y, parts, 6);
+  }
+  [256, 280, 304, 328, 352, 376, 400, 424].forEach(y => addSplit(134, y, 466, y, 3, 7));
+
+  for (let r = 1; r <= 6; r++) {
+    const frac = r / 7;
+    addSplit(300 + frac * 170, 115 + frac * 125, 395 + frac * 170, 134 + frac * 125, 1, 6);
+  }
+  for (let r = 1; r <= 5; r++) addSplit(474, 248 + r * 32, 552, 268 + r * 30, 2, 5);
+  for (let r = 0; r < 8; r++) addSplit(40, 462 + r * 8, 600, 462 + r * 8, 4, 8);
+  return segs;
+}
+const HOUSE_SEGMENTS = buildHouseSegments();
+
+// Progressive segments for the 4 neighboring houses in Act 5 (Gary stays dark!)
+function buildBlockSegments() {
+  const segs = [];
+  const addLine = (x1, y1, x2, y2, count) => segs.push({ x1, y1, x2, y2, count });
+  const houses = [
+    { x: -380, y: 255, w: 250, h: 190, peakX: -255, peakY: 155, eaveL: -400, eaveR: -110 },
+    { x: -100, y: 270, w: 180, h: 175, peakX: -10,  peakY: 185, eaveL: -115, eaveR: 95 },
+    { x: 1290, y: 265, w: 210, h: 180, peakX: 1395, peakY: 170, eaveL: 1275, eaveR: 1515 },
+    { x: 1540, y: 250, w: 240, h: 195, peakX: 1660, peakY: 150, eaveL: 1520, eaveR: 1800 }
+  ];
+  // Layer 1: Eaves & Roof Slopes on all 4 houses
+  houses.forEach(h => {
+    addLine(h.eaveL, h.y + 3, h.eaveR, h.y + 3, 12);
+    addLine(h.eaveL, h.y + 3, h.peakX, h.peakY, 8);
+    addLine(h.peakX, h.peakY, h.eaveR, h.y + 3, 8);
+  });
+  // Layer 2: Horizontal Siding Rows on all 4 houses
+  for (let r = 1; r <= 5; r++) {
+    houses.forEach(h => {
+      const y = h.y + r * (h.h / 6);
+      addLine(h.x + 6, y, h.x + h.w - 6, y, 10);
+    });
+  }
+  // Layer 3: Roof Fill Rows on all 4 houses
+  for (let r = 1; r <= 4; r++) {
+    houses.forEach(h => {
+      const frac = r / 5;
+      const y = h.y - frac * (h.y - h.peakY);
+      const halfW = (1 - frac) * ((h.eaveR - h.eaveL) / 2);
+      addLine(h.peakX - halfW, y, h.peakX + halfW, y, 8);
+    });
+  }
+  return segs;
+}
+const BLOCK_SEGMENTS = buildBlockSegments();
+
+// Aerial Town Map Lots (excluding Gary's dark lot at x=636, y=444 and Your House at x=450, y=444)
+function buildAerialLots() {
+  const lots = [];
+  const xs = [60, 210, 310, 450, 636, 810, 910, 1050];
+  const ys = [140, 285, 444, 580];
+  ys.forEach(y => {
+    xs.forEach(x => {
+      // Skip Center Roundabout, Gary's Lot, and Your House Lot
+      if (y === 285 && (x === 450 || x === 636)) return;
+      if (y === 444 && (x === 450 || x === 636)) return;
+      lots.push({ x, y, w: 86, h: 66 });
+    });
+  });
+  return lots;
+}
+const AERIAL_LOTS = buildAerialLots();
+
+// ==========================================
+// 4. 14 BURIED DECORATIONS & UPGRADES
+// ==========================================
+const DECORATIONS = [
+  { id: "legLamp",     name: "Fra-Gee-Lay Leg Lamp",       unlockAt: 5,    installTime: 5,  incomeBonus: 0.06, lumens: 400,    desc: "A Major Award for the front window (+6% income, +400 lm)." },
+  { id: "candyCanes",  name: "Light-Up Candy Cane Stakes", unlockAt: 18,   installTime: 7,  incomeBonus: 0.07, lumens: 900,    desc: "Lines the driveway in peppermint glow (+7% income, +900 lm)." },
+  { id: "snowman",     name: "Vintage Blow-Mold Snowman",  unlockAt: 40,   installTime: 9,  incomeBonus: 0.08, lumens: 1800,   desc: "Classic 80s glowing lawn snowman (+8% income, +1,800 lm)." },
+  { id: "reindeer",    name: "Animated Wireframe Deer",    unlockAt: 75,   installTime: 11, incomeBonus: 0.09, lumens: 3200,   desc: "Nods its head majestically on the lawn (+9% income, +3,200 lm)." },
+  { id: "pvcArches",   name: "PVC Sidewalk Light Arches",  unlockAt: 120,  installTime: 13, incomeBonus: 0.10, lumens: 5500,   desc: "Walk-under glowing tunnel over the walkway (+10% income, +5,500 lm)." },
+  { id: "nutcracker",  name: "6-Ft Nutcracker Guard",      unlockAt: 180,  installTime: 15, incomeBonus: 0.11, lumens: 8500,   desc: "Full-size 6-ft guard beside your front door (+11% income, +8,500 lm)." },
+  { id: "nativity",    name: "Glowing Nativity Scene",     unlockAt: 260,  installTime: 18, incomeBonus: 0.12, lumens: 12000,  desc: "Classic neighborhood centerpiece (+12% income, +12,000 lm)." },
+  { id: "roofSleigh",  name: "Roofline Glowing Sleigh",    unlockAt: 360,  installTime: 22, incomeBonus: 0.14, lumens: 16000,  desc: "Wireframe Santa & reindeer on the roof (+14% income, +16,000 lm)." },
+  { id: "joySign",     name: "Giant Rooftop 'JOY' Sign",   unlockAt: 480,  installTime: 25, incomeBonus: 0.16, lumens: 22000,  desc: "Blinding neon letters visible from the highway (+16% income, +22,000 lm)." },
+  { id: "megaTree",    name: "20-Ft Mega-Tree Frame",      unlockAt: 650,  installTime: 30, incomeBonus: 0.20, lumens: 35000,  desc: "The ultimate cul-de-sac crown jewel (+20% income, +35,000 lm)." },
+  { id: "streetCanopy", name: "Street-Wide Light Canopy",  unlockAt: 1100, installTime: 25, incomeBonus: 0.25, lumens: 250000, desc: "Act 5 Block Deco: Glowing canopy arching over the whole street (+25% income, +250k lm)." },
+  { id: "iceRink",      name: "Cul-de-Sac Ice Rink",       unlockAt: 1600, installTime: 28, incomeBonus: 0.30, lumens: 450000, desc: "Act 5 Block Deco: Floodlit skating rink for the neighborhood (+30% income, +450k lm)." },
+  { id: "townTree",     name: "50-Ft Town Square Tree",    unlockAt: 2300, installTime: 32, incomeBonus: 0.40, lumens: 1500000,desc: "Act 6 Town Deco: Towering spruce in Clark Square (+40% income, +1.5M lm)." },
+  { id: "waterCrown",   name: "Water Tower Light Crown",   unlockAt: 3200, installTime: 35, incomeBonus: 0.50, lumens: 3000000,desc: "Act 6 Town Deco: Turns the Clarksville water tower into a beacon (+50% income, +3M lm)." }
+];
+
+const SAVE_KEY = "clarks_garage_v12_clarksville";
+
+const UPGRADES = [
+  // CHECKING & DETANGLING
+  { id: "multiCheck", tab: "checking", name: "Multi-Bulb Tester (+1/click)", desc: "Check 2, 3, 4, or 5 bulbs per click (must click an unchecked bulb).", baseCost: 1.50, costScale: 3.5, max: 4 },
+  { id: "untangleSpeed", tab: "checking", name: "Grip Gloves (Faster Untangle)", desc: "Cuts manual knot untangle clicks (5 → 4 → 3 → 2 → 1).", baseCost: 2.00, costScale: 2.6, max: 4 },
+  { id: "longerStrands", tab: "checking", name: "Imported Italian Strands (+5)", desc: "10→15→20→25 bulbs. +20% strand income & Lumens/lv.", baseCost: 22.00, costScale: 3.4, max: 3 },
+  { id: "detangleCrew", tab: "checking", name: "Untangle Buddy (Auto-Pull & Untangle)", desc: "Automatically grabs strands from the pile and untangles knots.", baseCost: 25.00, costScale: 2.4, max: 8 },
+  { id: "kids", tab: "checking", name: "Bribe Kids w/ Turbo-Man", desc: "Auto-tests bulbs on untangled strands.", baseCost: 32.00, costScale: 2.2, max: 12 },
+  { id: "voltagePen", tab: "checking", name: "Voltage Pen (Hover-Detect)", desc: "Lv 1 ($35): Hover to beep/reveal dead bulbs. Lv 2 ($175): Auto-scan!", baseCost: 35.00, costScale: 5.0, max: 2 },
+  { id: "multiStrandBench", tab: "checking", name: "Multi-Strand Workbench (2x → 3x)", desc: "Lv 1: Pull, untangle & finish 2 strands at once! Lv 2: 3 strands at once!", baseCost: 90.00, costScale: 5.0, max: 2 },
+  { id: "lightKeeper", tab: "checking", name: "LightKeeper Pro", desc: "Zap button fixes a full untangled batch instantly (15s cooldown).", baseCost: 165.00, costScale: 1, max: 1 },
+  { id: "lkCooldown", tab: "checking", name: "LightKeeper Capacitor", desc: "Reduces LightKeeper Zap cooldown by 2.0s per level.", baseCost: 110.00, costScale: 2.4, max: 5, requires: "lightKeeper" },
+  { id: "kidsLightKeeper", tab: "checking", name: "Train Kids on LightKeeper", desc: "Kids automatically fire the LightKeeper Zap whenever it's off cooldown!", baseCost: 260.00, costScale: 1, max: 1, requires: "lightKeeper" },
+  { id: "elfWorkshop", tab: "checking", name: "🧝 North Pole Testing Elves", desc: "Auto-finishes 2–4 ready strands every 2.8s (faster per lv).", baseCost: 340.00, costScale: 2.5, max: 8, requires: "kids", reqLevel: 3 },
+  { id: "hoaSweatshop", tab: "checking", name: "🏘️ HOA Volunteer Testing Tent", desc: "Act 5+ Block Upgrade: Produces 12 ready strands every 2.0s!", baseCost: 180000, costScale: 2.8, max: 6, reqAct: 5 },
+
+  // HANGING
+  { id: "ladder", tab: "hanging", name: "Non-Slip Roof Ladder", desc: "Cuts manual hanging & deco install time by 14%/lv.", baseCost: 8.00, costScale: 2.5, max: 5 },
+  { id: "roseSuchak", tab: "hanging", name: "🪜 The Rose Suchak Ladder Company", desc: "The legendary final ladder! -50% hang/install time & +3 strands/climb.", baseCost: 450.00, costScale: 1, max: 1, requires: "ladder", reqLevel: 5 },
+  { id: "neighborKid", tab: "hanging", name: "Hire Neighbor Kid", desc: "Auto-hangs 1 ready strand every 9.0s (faster per lv).", baseCost: 35.00, costScale: 2.3, max: 8 },
+  { id: "roofRig", tab: "hanging", name: "Heavy-Duty Staple Gun", desc: "Hang +1 extra strand per manual climb & boosts auto-hang.", baseCost: 95.00, costScale: 2.8, max: 4 },
+  { id: "monkey", tab: "hanging", name: "🐒 Marcel the Trained Monkey", desc: "Auto-hangs 3 strands every 3.0s (scales faster) & speeds deco installs.", baseCost: 280.00, costScale: 2.6, max: 8, requires: "neighborKid" },
+  { id: "bucketTruck", tab: "hanging", name: "🚛 Municipal Bucket Truck Fleet", desc: "Act 5+ Block Upgrade: Auto-hangs 15 strands every 2.0s!", baseCost: 220000, costScale: 2.8, max: 6, reqAct: 5 },
+
+  // LIGHTS & INCOME
+  { id: "gutterClips", tab: "lights", name: "Pro Gutter Clips", desc: "+$0.008/s base income & +5 Lumens per strand.", baseCost: 6.00, costScale: 2.0, max: 12 },
+  { id: "multiColor", tab: "lights", name: "Classic Multicolor", desc: "Warm White → Retro Multicolor (+15% income & Lumens).", baseCost: 28.00, costScale: 1, max: 1 },
+  { id: "c7Bulbs", tab: "lights", name: "C7 Vintage Glass Bulbs", desc: "Bigger glass bulbs (+25% income & Lumens).", baseCost: 120.00, costScale: 1, max: 1 },
+  { id: "c9Bulbs", tab: "lights", name: "C9 Jumbo Roof Bulbs", desc: "Massive dad-tier bulbs (+35% income & Lumens).", baseCost: 480.00, costScale: 1, max: 1, requires: "c7Bulbs" },
+  { id: "fmSync", tab: "lights", name: "FM Radio Light Sync", desc: "Cars tune in! +25% Curb Appeal & +20% Lumens per level.", baseCost: 650.00, costScale: 2.6, max: 5 },
+  { id: "droneSwarm", tab: "lights", name: "🛸 Synchronized Drone Light Show", desc: "Act 5+ Block Upgrade: +45% Curb Appeal & +50% Lumens per level!", baseCost: 350000, costScale: 3.0, max: 5, reqAct: 5 },
+
+  // POWER & GRID
+  { id: "subpanel", tab: "power", name: "Subpanel Upgrade (+60A)", desc: "Raises Max Panel Load by +60A per level (up to +300A).", baseCost: 45.00, costScale: 2.3, max: 5 },
+  { id: "ledSwap", tab: "power", name: "LED Bulb Conversion", desc: "Cuts Amp draw in HALF (3.0A → 1.5A/strand) & +20% brightness.", baseCost: 180.00, costScale: 1, max: 1 },
+  { id: "heavyUp", tab: "power", name: "200A Service Heavy-Up (+200A)", desc: "Trench a thick feeder from the pole (+200A per level).", baseCost: 420.00, costScale: 2.5, max: 4, requires: "subpanel", reqLevel: 2 },
+  { id: "microLed", tab: "power", name: "Commercial Micro-LEDs", desc: "Drops Amp draw to 0.8A/strand & +20% brightness!", baseCost: 1200.00, costScale: 1, max: 1, requires: "ledSwap" },
+  { id: "transformer", tab: "power", name: "Backyard Pad Transformer (+400A)", desc: "Your own mini-substation (+400A per level).", baseCost: 2200.00, costScale: 2.6, max: 4, requires: "heavyUp", reqLevel: 2 },
+  { id: "generator", tab: "power", name: "Cousin Eddie's RV Gen", desc: "Unlocks -30% Grid Load boost during Act 4 Finale & slows trips.", baseCost: 1500.00, costScale: 1, max: 1 },
+  { id: "superLed", tab: "power", name: "❄️ Superconducting Cryo-LEDs", desc: "Act 5+ Power: Drops Amp draw to 0.35A/strand & +30% brightness!", baseCost: 150000, costScale: 1, max: 1, reqAct: 5 },
+  { id: "blockSubstation", tab: "power", name: "⚡ Neighborhood Substation Tie-In (+1,500A)", desc: "Act 5+ Power: Tap the whole street's feeder (+1,500A/lv).", baseCost: 250000, costScale: 2.6, max: 5, reqAct: 5 },
+  { id: "nuclearTap", tab: "power", name: "☢️ Auxiliary Nuclear Feed (+6,000A)", desc: "Act 6 Town Power: Direct line to the city plant (+6,000A/lv).", baseCost: 2500000, costScale: 3.0, max: 5, reqAct: 6 }
+];
+
+// ==========================================
+// 5. STATE
+// ==========================================
+function createDefaultState() {
+  const upgs = {};
+  UPGRADES.forEach(u => upgs[u.id] = 0);
+  return {
+    cash: 0,
+    readyStrands: 0,
+    hungStrands: 0,
+    strandsPulled: 0,
+    elapsedSeconds: 0,
+    upgrades: upgs,
+    uncoveredDecos: [],
+    installedDecos: [],
+    eventLog: [],
+    breakerTripped: false,
+    thermalLoad: 0,
+    wonFinale: false,
+    adminInfMoney: false,
+    seenEvents: {},
+    lastTick: Date.now()
+  };
+}
+
+let state = createDefaultState();
+let activeScene = "garage";
+let activeTab = "checking";
+let benchPhase = "empty";
+let tangleProgress = 0;
+let currentStrand = null;
+
+let autoDetangleTimer = 0;
+let autoTestTimer = 0;
+let elfTimer = 0;
+let hoaTimer = 0;
+let zapCooldown = 0;
+let activeYardTask = null;
+let autoHangTimer = 0;
+let monkeyTimer = 0;
+let truckTimer = 0;
+let lastRenderedAct = -1;
+let toastTimeout = null;
+
+let activeEvent = null;
+let nextEventTimer = 45;
+
+let finaleActive = false;
+let finaleTimeLeft = 30.0;
+let gridLoad = 25;
+let circuits = [false, false, false];
+let spikeTimer = 0;
+let genCooldown = 0;
+
+// ==========================================
+// 6. FORMULAS & HELPERS
+// ==========================================
+function formatElapsed(sec) {
+  const s = Math.floor(sec), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+function getBatchSize() { return 1 + (state.upgrades.multiStrandBench || 0); }
+function getTangleClicksNeeded() { return Math.max(1, 5 - (state.upgrades.untangleSpeed || 0)); }
+function getBulbsPerClick() { return 1 + (state.upgrades.multiCheck || 0); }
+function getStrandLength() { return 10 + (state.upgrades.longerStrands || 0) * 5; }
+function getStrandPay() { return 0.10 * Math.pow(1.45, state.upgrades.longerStrands || 0); }
+function getZapMaxCooldown() { return Math.max(5.0, 15.0 - (state.upgrades.lkCooldown || 0) * 2.0); }
+function getEventSpeedMult() { return activeEvent ? (activeEvent.speedMult || 1.0) : 1.0; }
+function getEventIncomeMult() { return activeEvent ? (activeEvent.incomeMult || 1.0) : 1.0; }
+
+function getElfInterval() { const l = state.upgrades.elfWorkshop || 0; return l === 0 ? Infinity : Math.max(0.45, 2.8 / (1 + (l - 1) * 0.48)) / getEventSpeedMult(); }
+function getHoaInterval() { const l = state.upgrades.hoaSweatshop || 0; return l === 0 ? Infinity : Math.max(0.4, 2.0 / (1 + (l - 1) * 0.45)) / getEventSpeedMult(); }
+function getManualHangDuration() {
+  let base = 4.0 * Math.pow(0.86, state.upgrades.ladder || 0);
+  if (state.upgrades.roseSuchak) base *= 0.5;
+  if (state.upgrades.monkey > 0) base *= 0.75;
+  return Math.max(0.35, base);
+}
+function getStrandsPerManualHang() { return 1 + (state.upgrades.roofRig || 0) + (state.upgrades.roseSuchak ? 3 : 0); }
+function getAutoHangInterval() { const l = state.upgrades.neighborKid || 0; return l === 0 ? Infinity : ((9.0 / (1 + (l - 1) * 0.32)) / Math.pow(1.25, state.upgrades.roofRig || 0)) / getEventSpeedMult(); }
+function getMonkeyInterval() { const l = state.upgrades.monkey || 0; return l === 0 ? Infinity : Math.max(0.45, 3.0 / (1 + (l - 1) * 0.5)) / getEventSpeedMult(); }
+function getTruckInterval() { const l = state.upgrades.bucketTruck || 0; return l === 0 ? Infinity : Math.max(0.4, 2.0 / (1 + (l - 1) * 0.45)) / getEventSpeedMult(); }
+function getAmpsPerStrand() {
+  if (state.upgrades.superLed) return 0.35;
+  if (state.upgrades.microLed) return 0.8;
+  if (state.upgrades.ledSwap) return 1.5;
+  return 3.0;
+}
+function getCurrentAmps() { return state.hungStrands * getAmpsPerStrand(); }
+function getMaxAmps() {
+  return 60 + (state.upgrades.subpanel || 0) * 60 + (state.upgrades.heavyUp || 0) * 200 + (state.upgrades.transformer || 0) * 400 + (state.upgrades.blockSubstation || 0) * 1500 + (state.upgrades.nuclearTap || 0) * 6000;
+}
+function getInstalledDecoIncomeMult() {
+  return 1 + state.installedDecos.reduce((acc, id) => { const d = DECORATIONS.find(x => x.id === id); return acc + (d ? d.incomeBonus : 0); }, 0);
+}
+function getInstalledDecoLumens() {
+  return state.installedDecos.reduce((sum, id) => { const d = DECORATIONS.find(x => x.id === id); return sum + (d ? d.lumens : 0); }, 0);
+}
+function getStrandIncome() {
+  let base = 0.015 + (state.upgrades.gutterClips || 0) * 0.008;
+  base *= (1 + (state.upgrades.longerStrands || 0) * 0.20);
+  if (state.upgrades.multiColor) base *= 1.15;
+  if (state.upgrades.c7Bulbs) base *= 1.25;
+  if (state.upgrades.c9Bulbs) base *= 1.35;
+  if (state.upgrades.ledSwap) base *= 1.20;
+  if (state.upgrades.microLed) base *= 1.20;
+  if (state.upgrades.superLed) base *= 1.30;
+  base *= (1 + (state.upgrades.fmSync || 0) * 0.25);
+  base *= (1 + (state.upgrades.droneSwarm || 0) * 0.45);
+  base *= getInstalledDecoIncomeMult();
+  if (state.wonFinale) base *= 2.0;
+  return base;
+}
+function getTotalIncome() { return state.breakerTripped ? 0 : state.hungStrands * getStrandIncome() * getEventIncomeMult(); }
+function getYourLumens() {
+  if (state.breakerTripped) return 0;
+  let perStrand = 10 + (state.upgrades.gutterClips || 0) * 5;
+  perStrand *= (1 + (state.upgrades.longerStrands || 0) * 0.20);
+  if (state.upgrades.multiColor) perStrand *= 1.15;
+  if (state.upgrades.c7Bulbs) perStrand *= 1.25;
+  if (state.upgrades.c9Bulbs) perStrand *= 1.35;
+  if (state.upgrades.ledSwap) perStrand *= 1.20;
+  if (state.upgrades.microLed) perStrand *= 1.20;
+  if (state.upgrades.superLed) perStrand *= 1.30;
+  perStrand *= (1 + (state.upgrades.fmSync || 0) * 0.20);
+  perStrand *= (1 + (state.upgrades.droneSwarm || 0) * 0.50);
+  return Math.floor(state.hungStrands * perStrand + getInstalledDecoLumens());
+}
+function getCurrentAct() {
+  if (state.wonFinale) {
+    if (getYourLumens() >= 5000000) return 6;
+    return 5;
+  }
+  if (getYourLumens() >= 500000) return 4;
+  if (getYourLumens() >= 60000) return 3;
+  if (getYourLumens() >= 5000) return 2;
+  return 1;
+}
+function getTargetLumens() {
+  const act = getCurrentAct();
+  if (act === 1) return 5000;
+  if (act === 2) return 60000;
+  if (act === 3 || act === 4) return 500000;
+  if (act === 5) return 5000000;
+  return 25000000;
+}
+function getLightPalette() {
+  return state.upgrades.multiColor
+    ? ["#ff4d4d", "#3fb950", "#f0b429", "#58a6ff", "#f778ba"]
+    : ["#ffe8a3", "#ffd97d", "#fff2cc"];
+}
+
+// ==========================================
+// 7. BIG ANNOUNCEMENTS, EVENT LOG & GAMEPLAY
+// ==========================================
+function showAnnouncement(id, icon, title, body) {
+  if (state.seenEvents[id]) return;
+  state.seenEvents[id] = true;
+  addLogEntry(title, body, "pos");
+  document.getElementById("ann-icon").textContent = icon;
+  document.getElementById("ann-title").textContent = title;
+  document.getElementById("ann-body").textContent = body;
+  document.getElementById("announcement-modal").classList.remove("hidden");
+  SFX.win();
+}
+
+function addLogEntry(title, body, style = "") {
+  state.eventLog.unshift({ time: formatElapsed(state.elapsedSeconds), title, body, style });
+  if (state.eventLog.length > 60) state.eventLog.pop();
+  renderEventLog();
+}
+function renderEventLog() {
+  document.getElementById("log-count").textContent = state.eventLog.length;
+  const list = document.getElementById("event-log-list");
+  if (state.eventLog.length === 0) {
+    list.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:1.5rem 0;">Events, discoveries, and neighbor drama will appear here so you never miss them.</div>`;
+    return;
+  }
+  list.innerHTML = state.eventLog.map(item => `
+    <div class="log-item ${item.style || ""}">
+      <div class="log-meta"><span>${item.style === "pos" ? "BUFF / BONUS" : (item.style === "neg" ? "ALERT" : "UPDATE")}</span><span>${item.time}</span></div>
+      <div class="log-title">${item.title}</div>
+      <div class="log-body">${item.body}</div>
+    </div>
+  `).join("");
+}
+
+function showToast(id, title, body, force = false, style = "") {
+  if (!force && id && state.seenEvents[id]) return;
+  if (id) state.seenEvents[id] = true;
+  addLogEntry(title, body, style);
+  const el = document.getElementById("story-toast");
+  el.classList.remove("hidden", "pos", "neg");
+  if (style) el.classList.add(style);
+  document.getElementById("toast-title").textContent = title;
+  document.getElementById("toast-body").textContent = body;
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(dismissToast, 8000);
+}
+function dismissToast() { document.getElementById("story-toast").classList.add("hidden"); }
+
+function triggerRandomEvent() {
+  const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+  let extraText = "";
+  if (ev.onStart) { const res = ev.onStart(); if (typeof res === "string") extraText = res; }
+  if (ev.type === "pos") SFX.eventPos(); else SFX.eventNeg();
+  showToast(null, ev.title, ev.body + extraText, true, ev.type);
+  if (ev.duration > 0) activeEvent = { type: ev.type, label: ev.label, incomeMult: ev.incomeMult || 1.0, speedMult: ev.speedMult || 1.0, timeLeft: ev.duration };
+}
+
+function checkUncoveredDecorations() {
+  DECORATIONS.forEach(d => {
+    if (state.strandsPulled >= d.unlockAt && !state.uncoveredDecos.includes(d.id) && !state.installedDecos.includes(d.id)) {
+      state.uncoveredDecos.push(d.id);
+      SFX.discover();
+      showToast(null, `📦 UNCOVERED: ${d.name}!`, `Pulled from under the tangled pile! Head to the Yard to install it and activate its bonus.`, true, "pos");
+      renderDecoQueue();
+    }
+  });
+}
+
+function checkStoryEvents() {
+  if (state.hungStrands >= 1) showToast("first_strand", "🎄 One Strand Up...", "You glance next door. Gary's house is already glowing like a Hallmark movie. Time to grind.");
+  if (getCurrentAmps() / getMaxAmps() >= 0.80 && !state.seenEvents["power_warn_80"]) {
+    SFX.warnBeep();
+    showToast("power_warn_80", "⚠️ Panel Load Above 80%!", "Your breaker box is getting warm! Open Upgrades → ⚡ Power to buy a Subpanel or LED Conversion before you trip the house.", false, "neg");
+  }
+  if (getYourLumens() >= 5000) showToast("act2_gary", "🎅 Gary Panics & Escalates!", "You passed 5,000 Lumens! Gary just inflated a 12-ft Santa, added icicles, and lit his pine trees!");
+  if (getYourLumens() >= 60000) showToast("act3_gary", "🔦 Full Deck-the-Halls Mode!", "Gary rented dual airport spotlights and a giant rooftop NOEL sign! Push toward 500,000 Lumens!");
+  if (getYourLumens() >= 500000 && !state.wonFinale) showToast("act4_ready", "📺 Channel 11 News Is Outside!", "You beat Gary's 500,000 Lumens! Head to the Breaker Box for the 30-second Grid Finale!", false, "pos");
+
+  // BIG ACT 6 ANNOUNCEMENT: KEY TO THE CITY & RENAMED TO CLARKSVILLE!
+  if (getCurrentAct() === 6) {
+    showAnnouncement(
+      "act6_clarksville_modal",
+      "🗝️🌆",
+      "KEY TO THE CITY: WELCOME TO CLARKSVILLE!",
+      "After blinding a passing 747 and uniting the entire block, the Mayor just marched up your driveway with a giant brass Key to the City! By unanimous emergency vote, the town has officially been renamed CLARKSVILLE in your honor. The satellite map is now live—light up every last street in town, leaving Gary's house as the lone dark spot visible from orbit!"
+    );
+  }
+}
+
+function pullStrandFromPile() {
+  if (benchPhase !== "empty") return;
+  state.strandsPulled += getBatchSize(); checkUncoveredDecorations();
+  benchPhase = "tangled"; tangleProgress = 0; SFX.untangle();
+  renderWorkbench(); renderStats();
+}
+function detangleClick() {
+  if (benchPhase !== "tangled") return;
+  tangleProgress += 1; SFX.untangle();
+  if (tangleProgress >= getTangleClicksNeeded()) finishDetangling();
+  else renderWorkbench();
+}
+function finishDetangling() {
+  benchPhase = "testing";
+  const len = getStrandLength();
+  const deadCount = Math.min(4, 1 + Math.floor(len / 8) + Math.floor(Math.random() * 2));
+  const deadIndices = new Set();
+  while (deadIndices.size < deadCount) deadIndices.add(Math.floor(Math.random() * len));
+  const palette = getLightPalette();
+  currentStrand = Array.from({ length: len }, (_, i) => ({
+    isDead: deadIndices.has(i), checked: false, fixed: false, revealed: false, color: palette[i % palette.length]
+  }));
+  renderWorkbench(); renderStats();
+}
+
+function clickBulb(index) {
+  if (benchPhase !== "testing" || !currentStrand) return;
+  const clicked = currentStrand[index];
+  if (!clicked || clicked.checked) return;
+
+  const count = getBulbsPerClick(), batch = getBatchSize();
+  let fixedAny = false, remaining = count;
+  for (let offset = 0; offset < currentStrand.length && remaining > 0; offset++) {
+    const idx = (index + offset) % currentStrand.length;
+    const b = currentStrand[idx];
+    if (!b.checked) {
+      b.checked = true; remaining--;
+      if (b.isDead) { b.fixed = true; fixedAny = true; state.cash += 0.02 * batch; }
+      else { state.cash += 0.01 * batch; }
+    }
+  }
+  if (fixedAny) SFX.fixDead(); else SFX.clickGood();
+  checkStrandComplete(); renderWorkbench(); renderStats();
+}
+
+function checkStrandComplete() {
+  if (benchPhase === "testing" && currentStrand && currentStrand.every(b => !b.isDead || b.fixed)) {
+    const batch = getBatchSize();
+    benchPhase = "celebrating"; state.readyStrands += batch; state.cash += getStrandPay() * batch;
+    SFX.strandLit(); renderWorkbench(); renderStats();
+    setTimeout(() => { currentStrand = null; benchPhase = "empty"; renderWorkbench(); renderStats(); }, 340);
+  }
+}
+function zapStrand() {
+  if (benchPhase !== "testing" || !currentStrand || zapCooldown > 0 || !state.upgrades.lightKeeper) return;
+  currentStrand.forEach(b => { b.checked = true; if (b.isDead) b.fixed = true; });
+  zapCooldown = getZapMaxCooldown(); checkStrandComplete(); renderWorkbench(); renderStats();
+}
+
+function startManualHang() {
+  if (activeYardTask || state.readyStrands < 1) return;
+  activeYardTask = { type: "strand", elapsed: 0, duration: getManualHangDuration() };
+  renderStats();
+}
+function startInstallDeco(decoId) {
+  if (activeYardTask || !state.uncoveredDecos.includes(decoId)) return;
+  const d = DECORATIONS.find(x => x.id === decoId);
+  if (!d) return;
+  let speedMult = Math.pow(0.86, state.upgrades.ladder || 0);
+  if (state.upgrades.roseSuchak) speedMult *= 0.5;
+  if (state.upgrades.monkey > 0) speedMult *= 0.65;
+  activeYardTask = { type: "deco", decoId, elapsed: 0, duration: Math.max(1.2, d.installTime * speedMult) };
+  renderDecoQueue(); renderStats();
+}
+function completeHang(count) {
+  const toHang = Math.min(count, state.readyStrands);
+  if (toHang <= 0) return;
+  state.readyStrands -= toHang; state.hungStrands += toHang;
+  SFX.hangDone(); renderHouseLights(); checkStoryEvents(); renderStats();
+}
+function completeInstallDeco(decoId) {
+  state.uncoveredDecos = state.uncoveredDecos.filter(id => id !== decoId);
+  if (!state.installedDecos.includes(decoId)) state.installedDecos.push(decoId);
+  SFX.discover(); renderInstalledDecos(); renderDecoQueue(); checkStoryEvents(); renderStats();
+}
+function resetBreaker() {
+  if (!state.breakerTripped) return;
+  state.breakerTripped = false; state.thermalLoad = 20; SFX.upgrade(); renderHouseLights(); renderStats();
+}
+
+// ==========================================
+// 8. ACT 4 FINALE -> BIG ACT 5 ANNOUNCEMENT
+// ==========================================
+function startFinale() {
+  if (getYourLumens() < 500000 || state.breakerTripped) return;
+  finaleActive = true; finaleTimeLeft = 30.0; gridLoad = 25;
+  circuits = [false, false, false]; spikeTimer = 1.2; genCooldown = 0;
+  document.getElementById("finale-modal").classList.remove("hidden");
+  renderFinaleUI();
+}
+function stabilizeCircuit(idx) { if (!finaleActive || !circuits[idx]) return; circuits[idx] = false; gridLoad = Math.max(10, gridLoad - 7); SFX.fixDead(); renderFinaleUI(); }
+function ventHeat() { if (!finaleActive) return; gridLoad = Math.max(10, gridLoad - 10); SFX.clickGood(); renderFinaleUI(); }
+function mashMasterBreaker() { if (!finaleActive || finaleTimeLeft > 10) return; gridLoad = Math.max(10, gridLoad - 7); SFX.clickGood(); renderFinaleUI(); }
+function useGeneratorBoost() { if (!finaleActive || !state.upgrades.generator || genCooldown > 0) return; gridLoad = Math.max(5, gridLoad - 30); genCooldown = 10.0; SFX.strandLit(); renderFinaleUI(); }
+
+function tickFinale(dt) {
+  finaleTimeLeft -= dt;
+  if (genCooldown > 0) genCooldown = Math.max(0, genCooldown - dt);
+  if (finaleTimeLeft > 10) {
+    spikeTimer -= dt;
+    if (spikeTimer <= 0) { circuits[Math.floor(Math.random() * 3)] = true; spikeTimer = finaleTimeLeft > 20 ? 1.8 : 1.15; }
+    const activeSpikes = circuits.filter(Boolean).length;
+    gridLoad += ((finaleTimeLeft > 20 ? 3.0 : 5.5) + activeSpikes * 6.5) * dt;
+  } else { gridLoad += 14.5 * dt; }
+
+  if (gridLoad >= 100) {
+    finaleActive = false; document.getElementById("finale-modal").classList.add("hidden");
+    state.breakerTripped = true; SFX.trip(); renderHouseLights();
+    alert("BROWNOUT! The substation tripped! Reset your breaker, grab Cousin Eddie's RV Generator if you haven't, and try again!");
+    renderStats(); return;
+  }
+  if (finaleTimeLeft <= 0) {
+    finaleActive = false; state.wonFinale = true; document.getElementById("finale-modal").classList.add("hidden");
+    showAnnouncement(
+      "act5_block_modal",
+      "🏘️🎉",
+      "ACT 5: THE WHOLE NEIGHBORHOOD RALLIES BEHIND YOU!",
+      `The Channel 11 broadcast was a massive hit (${formatElapsed(state.elapsedSeconds)})! The HOA President literally tore up his citation pad, and every neighbor on the block showed up on your lawn with extension cords, ladders, and hot cocoa. They're handing you their houses to light up the entire street—except Gary, who locked his gate and pulled his blinds in total darkness!`
+    );
+    buildUpgradesUI();
+    renderGaryHouse();
+    renderHouseLights();
+    renderStats();
+    return;
+  }
+  renderFinaleUI();
+}
+
+function renderFinaleUI() {
+  document.getElementById("finale-timer").textContent = Math.max(0, finaleTimeLeft).toFixed(1);
+  document.getElementById("grid-load-text").textContent = `${Math.floor(gridLoad)}%`;
+  document.getElementById("grid-load-bar").style.width = `${Math.min(100, gridLoad)}%`;
+  const pill = document.getElementById("finale-phase-pill"), desc = document.getElementById("finale-phase-desc");
+  const circBox = document.getElementById("finale-circuits"), surgeBox = document.getElementById("finale-surge-box");
+
+  if (finaleTimeLeft > 20) {
+    pill.textContent = "PHASE 1 (30s–20s): VOLTAGE SPIKES"; desc.textContent = "Click spiking circuits to stabilize voltage before Grid Load hits 100%!";
+    circBox.classList.remove("hidden"); surgeBox.classList.add("hidden");
+  } else if (finaleTimeLeft > 10) {
+    pill.textContent = "PHASE 2 (20s–10s): TRANSFORMER OVERHEAT"; desc.textContent = "Spikes are faster and heat is climbing! Vent heat and catch spikes!";
+    circBox.classList.remove("hidden"); surgeBox.classList.add("hidden");
+  } else {
+    pill.textContent = "PHASE 3 (FINAL 10s): AUXILIARY NUCLEAR SURGE!"; desc.textContent = "ALL CIRCUITS AT MAX! Mash the Master Breaker button to hold the grid!";
+    circBox.classList.add("hidden"); surgeBox.classList.remove("hidden");
+  }
+  for (let i = 0; i < 3; i++) {
+    const card = document.getElementById(`circ-${i}`), stat = document.getElementById(`circ-stat-${i}`);
+    card.classList.toggle("spiking", circuits[i]);
+    stat.textContent = circuits[i] ? "⚡ VOLTAGE SPIKE!" : "Stable";
+    stat.style.color = circuits[i] ? "#ff7b72" : "#8b949e";
+  }
+  const genBtn = document.getElementById("gen-boost-btn");
+  if (!state.upgrades.generator) { genBtn.disabled = true; genBtn.textContent = "⛽ No Generator Owned"; }
+  else if (genCooldown > 0) { genBtn.disabled = true; genBtn.textContent = `⛽ Cooling (${genCooldown.toFixed(1)}s)`; }
+  else { genBtn.disabled = false; genBtn.textContent = "⛽ Cousin Eddie's Gen (-30% Load)"; }
+}
+
+// ==========================================
+// 9. UPGRADES UI
+// ==========================================
+function getUpgradeCost(upg) { return upg.baseCost * Math.pow(upg.costScale, state.upgrades[upg.id] || 0); }
+function isUpgradeLocked(upg) {
+  if (upg.reqAct && getCurrentAct() < upg.reqAct) return true;
+  if (upg.requires && (state.upgrades[upg.requires] || 0) < (upg.reqLevel || 1)) return true;
+  return false;
+}
+
+function buyUpgrade(id) {
+  const upg = UPGRADES.find(u => u.id === id);
+  const owned = state.upgrades[id] || 0;
+  if (!upg || owned >= upg.max || isUpgradeLocked(upg)) return;
+  const cost = getUpgradeCost(upg);
+  if (!state.adminInfMoney && state.cash < cost) return;
+
+  if (!state.adminInfMoney) state.cash -= cost;
+  state.upgrades[id] = owned + 1; SFX.upgrade();
+
+  if (id === "untangleSpeed" && benchPhase === "tangled" && tangleProgress >= getTangleClicksNeeded()) finishDetangling();
+  if (id === "roseSuchak") showToast("rose_suchak", "🪜 The Rose Suchak Ladder Company!", "\"What a great ladder!\" You can now haul +3 extra strands per climb at half the time.", false, "pos");
+  if (id === "monkey" && owned === 0) showToast("marcel", "🐒 Marcel Has Joined the Crew!", "A trained capuchin monkey with a staple gun is now auto-hanging 3 strands at a time!", false, "pos");
+  if (id === "elfWorkshop" && owned === 0) showToast("elves", "🧝 North Pole Testing Elves!", "An elite squad of elves set up a side bench and is pumping out ready strands!", false, "pos");
+  if (["longerStrands", "multiColor", "c7Bulbs", "c9Bulbs"].includes(id)) renderHouseLights();
+  if (["voltagePen", "untangleSpeed", "multiStrandBench"].includes(id)) renderWorkbench();
+  updateUpgradesUI(); renderStats();
+}
+
+function buildUpgradesUI() {
+  const list = document.getElementById("upgrades-list");
+  list.innerHTML = "";
+  UPGRADES.filter(u => u.tab === activeTab).forEach(upg => {
+    const row = document.createElement("div");
+    row.className = "upgrade-row";
+    row.innerHTML = `
+      <div>
+        <div class="upg-title">${upg.name} <span class="badge" id="badge-${upg.id}"></span></div>
+        <div class="upg-desc" id="desc-${upg.id}">${upg.desc}</div>
+      </div>
+      <button id="buy-${upg.id}"></button>
+    `;
+    list.appendChild(row);
+    document.getElementById(`buy-${upg.id}`).addEventListener("click", () => buyUpgrade(upg.id));
+  });
+  updateUpgradesUI();
+}
+
+function updateUpgradesUI() {
+  UPGRADES.filter(u => u.tab === activeTab).forEach(upg => {
+    const owned = state.upgrades[upg.id] || 0;
+    const locked = isUpgradeLocked(upg);
+    const cost = getUpgradeCost(upg);
+    const badge = document.getElementById(`badge-${upg.id}`), desc = document.getElementById(`desc-${upg.id}`), btn = document.getElementById(`buy-${upg.id}`);
+    if (!btn) return;
+    badge.textContent = upg.max === 1 ? (owned ? "OWNED" : "0/1") : `Lv ${owned}/${upg.max}`;
+    if (upg.reqAct && getCurrentAct() < upg.reqAct) desc.textContent = `🔒 Unlocks in Act ${upg.reqAct} (${upg.reqAct === 5 ? "Beat Act 4" : "5M Lumens"}).`;
+    else if (upg.requires && (state.upgrades[upg.requires] || 0) < (upg.reqLevel || 1)) desc.textContent = `Requires previous tier (Lv ${upg.reqLevel || 1}) first.`;
+    else desc.textContent = upg.desc;
+    btn.textContent = owned >= upg.max ? "MAXED" : (state.adminInfMoney ? "FREE" : `$${cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+    btn.disabled = locked || owned >= upg.max || (!state.adminInfMoney && state.cash < cost);
+  });
+}
+
+// ==========================================
+// 10. RENDERING (FIXED ZOOM-OUT, BLOCK FILL, & AERIAL CLARKSVILLE MAP)
+// ==========================================
+function makeDetailedBulbHTML(x, y, r, color, delay) {
+  return `<g class="twinkle" style="animation-delay:${delay}s">
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" />
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.42).toFixed(1)}" fill="#ffffff" opacity="0.88" />
+  </g>`;
+}
+
+function updateCameraZoom() {
+  const act = getCurrentAct();
+  const streetSvg = document.getElementById("house-svg");
+  const townSvg = document.getElementById("town-map-svg");
+  const blockGroup = document.getElementById("block-expansion-group");
+
+  if (act >= 6) {
+    // ACT 6: Swap to Aerial Satellite Map of Clarksville!
+    streetSvg.classList.add("hidden");
+    townSvg.classList.remove("hidden");
+  } else if (act === 5) {
+    // ACT 5: Properly zoomed-out Whole Block view (xMidYMax meet shows all 6 houses!)
+    townSvg.classList.add("hidden");
+    streetSvg.classList.remove("hidden");
+    streetSvg.setAttribute("viewBox", "-440 40 2280 560");
+    blockGroup.classList.remove("hidden");
+  } else {
+    // ACT 1-4: Standard Your House + Gary's House view
+    townSvg.classList.add("hidden");
+    streetSvg.classList.remove("hidden");
+    streetSvg.setAttribute("viewBox", "0 0 1280 580");
+    blockGroup.classList.add("hidden");
+  }
+}
+
+function renderWorkbench() {
+  const container = document.getElementById("strand-container"), emptyMsg = document.getElementById("empty-bench-msg");
+  const tangleBox = document.getElementById("tangle-box"), wire = document.getElementById("bench-wire"), batchBadge = document.getElementById("batch-badge");
+  container.innerHTML = "";
+  const batch = getBatchSize();
+  batchBadge.classList.toggle("hidden", batch <= 1);
+  batchBadge.textContent = `BATCH: ${batch}x STRANDS`;
+
+  if (benchPhase === "empty") { emptyMsg.classList.remove("hidden"); tangleBox.classList.add("hidden"); wire.classList.add("hidden"); document.getElementById("dead-left").textContent = "0"; return; }
+  if (benchPhase === "tangled") {
+    const needed = getTangleClicksNeeded();
+    emptyMsg.classList.add("hidden"); tangleBox.classList.remove("hidden"); wire.classList.add("hidden");
+    document.getElementById("detangle-btn").textContent = `🧶 Untangle ${batch > 1 ? batch + "x " : ""}Knot (${tangleProgress} / ${needed})`;
+    document.getElementById("detangle-bar").style.width = `${(tangleProgress / needed) * 100}%`;
+    document.getElementById("dead-left").textContent = "?"; return;
+  }
+
+  emptyMsg.classList.add("hidden"); tangleBox.classList.add("hidden"); wire.classList.remove("hidden");
+  const penLvl = state.upgrades.voltagePen || 0;
+  const sizeCls = state.upgrades.c9Bulbs ? "size-c9" : (state.upgrades.c7Bulbs ? "size-c7" : "");
+
+  currentStrand.forEach((b, i) => {
+    const el = document.createElement("div");
+    el.className = `bulb ${sizeCls}`;
+    if (benchPhase === "celebrating") { el.style.background = b.color; el.style.borderColor = "#fff"; el.style.boxShadow = `0 0 16px ${b.color}`; }
+    else if (b.fixed) { el.classList.add("fixed"); el.textContent = "✓"; }
+    else if (b.checked) { el.classList.add("checked-good"); el.textContent = "ok"; }
+    else if ((penLvl >= 2 && b.isDead) || (penLvl === 1 && b.revealed && b.isDead)) { el.classList.add("dead-hint"); el.textContent = "!"; }
+    if (penLvl === 1 && benchPhase === "testing" && !b.checked && b.isDead && !b.revealed) {
+      el.addEventListener("mouseenter", () => { b.revealed = true; el.classList.add("dead-hint"); el.textContent = "!"; SFX.beepDead(); });
+    }
+    el.addEventListener("click", () => clickBulb(i));
+    container.appendChild(el);
+  });
+  document.getElementById("dead-left").textContent = currentStrand.filter(b => b.isDead && !b.fixed).length;
+}
+
+function renderDecoQueue() {
+  const area = document.getElementById("deco-queue-area");
+  area.innerHTML = "";
+  state.uncoveredDecos.forEach(id => {
+    const d = DECORATIONS.find(x => x.id === id);
+    if (!d) return;
+    const row = document.createElement("div");
+    row.className = "deco-row";
+    row.innerHTML = `<div><strong style="color:var(--gold); font-size:0.84rem;">📦 ${d.name}</strong><div class="upg-desc">${d.desc}</div></div><button id="install-${d.id}" class="zap">🪜 Install</button>`;
+    area.appendChild(row);
+    const btn = document.getElementById(`install-${d.id}`);
+    btn.disabled = !!activeYardTask;
+    btn.addEventListener("click", () => startInstallDeco(d.id));
+  });
+}
+
+function renderInstalledDecos() {
+  const layer = document.getElementById("your-decos-layer");
+  let html = "";
+  if (state.installedDecos.includes("legLamp")) html += `<g filter="url(#bulb-glow)"><polygon points="183,384 207,384 202,366 188,366" fill="#fde047" stroke="#eab308" stroke-width="1.2" /><path d="M 195 384 L 195 402 L 199 408 L 192 410" fill="none" stroke="#fca5a5" stroke-width="3.8" stroke-linecap="round" /><rect x="188" y="409" width="14" height="3.5" fill="#1e293b" /></g>`;
+  if (state.installedDecos.includes("candyCanes")) [244, 356].forEach(x => { html += `<g filter="url(#bulb-glow)"><path d="M ${x} 462 L ${x} 422 C ${x} 410, ${x + 15} 410, ${x + 15} 422" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" /><path d="M ${x} 462 L ${x} 422 C ${x} 410, ${x + 15} 410, ${x + 15} 422" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-dasharray="5 5" stroke-linecap="round" /></g>`; });
+  if (state.installedDecos.includes("snowman")) html += `<g><circle cx="218" cy="436" r="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><circle cx="218" cy="414" r="12.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><circle cx="218" cy="396" r="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><rect x="206" y="404" width="24" height="5" rx="2.5" fill="#dc2626" /><polygon points="220,396 232,398 220,400" fill="#f97316" /><circle cx="215" cy="393" r="1.5" fill="#111" /><circle cx="221" cy="393" r="1.5" fill="#111" /><circle cx="218" cy="414" r="2" fill="#111" /><circle cx="218" cy="424" r="2" fill="#111" /><rect x="208" y="384" width="20" height="4" fill="#111" /><rect x="212" y="374" width="12" height="11" fill="#111" /></g>`;
+  if (state.installedDecos.includes("reindeer")) html += `<g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="478" cy="426" rx="18" ry="8" fill="none" stroke="#fef08a" stroke-width="2.5" /><line x1="464" y1="432" x2="461" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="471" y1="434" x2="469" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="485" y1="434" x2="487" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="491" y1="432" x2="495" y2="454" stroke="#fef08a" stroke-width="2.5" /><path d="M 493 420 L 503 402 L 512 404" fill="none" stroke="#fef08a" stroke-width="2.8" /><path d="M 501 402 L 497 389 M 502 400 L 508 389" stroke="#fef08a" stroke-width="2" /><circle cx="513" cy="404" r="2.8" fill="#ef4444" /></g>`;
+  if (state.installedDecos.includes("pvcArches")) html += `<g filter="url(#bulb-glow)"><path d="M 244 464 Q 300 342 356 464" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-dasharray="8 6" class="twinkle" /><path d="M 256 464 Q 300 362 344 464" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-dasharray="7 6" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("nutcracker")) html += `<g><rect x="334" y="428" width="7" height="18" fill="#111" /><rect x="344" y="428" width="7" height="18" fill="#111" /><rect x="332" y="398" width="21" height="30" fill="#dc2626" stroke="#facc15" stroke-width="1.5" /><rect x="332" y="414" width="21" height="4.5" fill="#111" /><rect x="339" y="413" width="7" height="6.5" fill="#facc15" /><rect x="335" y="382" width="15" height="16" fill="#fde68a" /><circle cx="339" cy="388" r="1.5" fill="#111" /><circle cx="346" cy="388" r="1.5" fill="#111" /><rect x="336" y="393" width="13" height="3" fill="#fff" /><rect x="333" y="366" width="19" height="16" fill="#1e293b" /><polygon points="333,366 337,358 342,366 347,358 352,366" fill="#facc15" /></g>`;
+  if (state.installedDecos.includes("nativity")) html += `<g filter="url(#bulb-glow)"><polygon points="94,458 94,418 134,392 174,418 174,458" fill="rgba(15,23,42,0.85)" stroke="#f0b429" stroke-width="3" /><circle cx="118" cy="434" r="5.5" fill="#fde68a" /><rect x="113" y="440" width="10" height="17" fill="#93c5fd" /><circle cx="150" cy="434" r="5.5" fill="#fde68a" /><rect x="145" y="440" width="10" height="17" fill="#a78bfa" /><ellipse cx="134" cy="451" rx="8" ry="4.5" fill="#fef08a" /><polygon points="134,372 137,381 146,381 139,386 142,395 134,390 126,395 129,386 122,381 131,381" fill="#fef08a" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("roofSleigh")) html += `<g filter="url(#bulb-glow)" class="twinkle"><path d="M 340 176 Q 375 182 414 166" fill="none" stroke="#f0b429" stroke-width="3" /><path d="M 346 172 L 352 150 Q 368 164 388 158 L 402 144 L 406 164 Z" fill="#dc2626" stroke="#f0b429" stroke-width="2" /><circle cx="372" cy="146" r="7" fill="#fde68a" /><polygon points="365,143 372,131 379,143" fill="#dc2626" /></g>`;
+  if (state.installedDecos.includes("joySign")) html += `<g filter="url(#bulb-glow)"><rect x="260" y="184" width="80" height="38" rx="5" fill="rgba(127,29,29,0.85)" stroke="#fef08a" stroke-width="2.5" /><text x="300" y="213" fill="#ff4d4d" font-size="28" font-weight="900" text-anchor="middle" class="twinkle">JOY</text></g>`;
+  if (state.installedDecos.includes("megaTree")) html += `<g filter="url(#bulb-glow)"><polygon points="584,274 540,452 628,452" fill="rgba(20,83,45,0.75)" stroke="#22c55e" stroke-width="3" /><line x1="584" y1="278" x2="552" y2="450" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="574" y2="450" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="594" y2="450" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="616" y2="450" stroke="#f778ba" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><polygon points="584,254 589,266 601,266 591,273 595,285 584,278 573,285 577,273 567,266 579,266" fill="#fef08a" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("streetCanopy")) html += `<g filter="url(#bulb-glow)"><path d="M -380 250 Q 640 20 1780 250" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 10" class="twinkle" /><path d="M -380 270 Q 640 55 1780 270" fill="none" stroke="#58a6ff" stroke-width="3.5" stroke-dasharray="10 10" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("iceRink")) html += `<ellipse cx="640" cy="520" rx="220" ry="26" fill="rgba(147, 197, 253, 0.75)" stroke="#ffffff" stroke-width="3" />`;
+  layer.innerHTML = html;
+}
+
+function renderAerialTownMap() {
+  const lotsLayer = document.getElementById("aerial-lots-layer");
+  const lightsLayer = document.getElementById("aerial-lights-layer");
+  const halo = document.getElementById("aerial-city-halo");
+
+  if (state.breakerTripped) { lightsLayer.innerHTML = ""; halo.setAttribute("opacity", "0.05"); return; }
+
+  const palette = getLightPalette();
+  const progress = Math.min(1, getYourLumens() / 25000000);
+  halo.setAttribute("opacity", (0.25 + progress * 0.75).toFixed(2));
+
+  // How many lots are lit up (scales smoothly with lumens/strands until the whole town blazes!)
+  const litLotCount = Math.min(AERIAL_LOTS.length, Math.max(4, Math.ceil(AERIAL_LOTS.length * Math.min(1, progress * 1.15 + 0.15))));
+
+  let lotHtml = "";
+  let lightHtml = "";
+
+  AERIAL_LOTS.forEach((lot, idx) => {
+    const isLit = idx < litLotCount;
+    lotHtml += `<rect x="${lot.x}" y="${lot.y}" width="${lot.w}" height="${lot.h}" rx="5" fill="${isLit ? "rgba(250, 204, 21, 0.16)" : "#0d1320"}" stroke="${isLit ? "#fef08a" : "#1e293b"}" stroke-width="${isLit ? "1.8" : "1"}" />`;
+    lotHtml += `<rect x="${lot.x + 18}" y="${lot.y + 15}" width="${lot.w - 36}" height="${lot.h - 30}" fill="${isLit ? "#1e293b" : "#111827"}" />`;
+
+    if (isLit) {
+      // Bright perimeter lights around every lit lot in Clarksville!
+      for (let i = 0; i < 5; i++) {
+        const px = lot.x + 8 + (i / 4) * (lot.w - 16);
+        lightHtml += makeDetailedBulbHTML(px, lot.y + 6, 2.5, palette[(i + idx) % palette.length], "0.2");
+        lightHtml += makeDetailedBulbHTML(px, lot.y + lot.h - 6, 2.5, palette[(i + idx + 2) % palette.length], "0.5");
+      }
+      lightHtml += makeDetailedBulbHTML(lot.x + 6, lot.y + lot.h / 2, 2.5, palette[idx % palette.length], "0.3");
+      lightHtml += makeDetailedBulbHTML(lot.x + lot.w - 6, lot.y + lot.h / 2, 2.5, palette[(idx + 1) % palette.length], "0.6");
+    }
+  });
+
+  // Light up Clark Square Roundabout in the center!
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2;
+    lightHtml += makeDetailedBulbHTML(600 + Math.cos(ang) * 56, 340 + Math.sin(ang) * 56, 3.2, palette[i % palette.length], "0.2");
+  }
+
+  lotsLayer.innerHTML = lotHtml;
+  lightsLayer.innerHTML = lightHtml;
+}
+
+function renderHouseLights() {
+  const layer = document.getElementById("house-lights-layer");
+  const blockLayer = document.getElementById("block-lights-layer");
+  const yardWrap = document.getElementById("yard-wrap");
+  yardWrap.classList.toggle("blackout", state.breakerTripped);
+  yardWrap.classList.toggle("flickering", !state.breakerTripped && getCurrentAmps() > getMaxAmps());
+
+  if (getCurrentAct() >= 6) {
+    renderAerialTownMap();
+    return;
+  }
+
+  if (state.hungStrands === 0 || state.breakerTripped) { layer.innerHTML = ""; blockLayer.innerHTML = ""; return; }
+
+  const palette = getLightPalette();
+  const radius = state.upgrades.c9Bulbs ? 3.0 : (state.upgrades.c7Bulbs ? 2.3 : 1.7);
+  const segCount = Math.min(state.hungStrands, HOUSE_SEGMENTS.length);
+  let html = "";
+
+  for (let s = 0; s < segCount; s++) {
+    const seg = HOUSE_SEGMENTS[s];
+    html += `<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#163621" stroke-width="1" opacity="0.65" />`;
+    for (let i = 0; i < seg.count; i++) {
+      const t = seg.count === 1 ? 0.5 : i / (seg.count - 1);
+      html += makeDetailedBulbHTML(seg.x1 + (seg.x2 - seg.x1) * t, seg.y1 + (seg.y2 - seg.y1) * t, radius, palette[(i + s) % palette.length], ((i * 0.18 + s * 0.23) % 1.5).toFixed(2));
+    }
+  }
+  layer.innerHTML = html;
+
+  // ACT 5: Progressively light up ALL 4 neighboring houses on the Block (excluding Gary!)
+  if (getCurrentAct() === 5) {
+    const extraStrands = Math.max(4, Math.floor((state.hungStrands - 135) / 10));
+    const blockCount = Math.min(BLOCK_SEGMENTS.length, extraStrands);
+    let bHtml = "";
+    for (let s = 0; s < blockCount; s++) {
+      const seg = BLOCK_SEGMENTS[s];
+      for (let i = 0; i < seg.count; i++) {
+        const t = seg.count === 1 ? 0.5 : i / (seg.count - 1);
+        bHtml += makeDetailedBulbHTML(seg.x1 + (seg.x2 - seg.x1) * t, seg.y1 + (seg.y2 - seg.y1) * t, 2.8, palette[(i + s) % palette.length], ((i * 0.2 + s * 0.15) % 1.5).toFixed(2));
+      }
+    }
+    blockLayer.innerHTML = bHtml;
+  } else { blockLayer.innerHTML = ""; }
+}
+
+function renderGaryHouse() {
+  const act = getCurrentAct();
+  lastRenderedAct = act;
+  updateCameraZoom();
+
+  const props = document.getElementById("gary-props-layer"), lights = document.getElementById("gary-lights-layer");
+  props.innerHTML = ""; lights.innerHTML = "";
+  if (act >= 5) { props.innerHTML = `<ellipse cx="835" cy="448" rx="34" ry="8" fill="#991b1b" opacity="0.75" />`; return; }
+
+  let lightHTML = "", propHTML = "";
+  for (let i = 0; i <= 26; i++) lightHTML += makeDetailedBulbHTML(752 + i * 14.8, 248, 2.2, "#fef08a", (i * 0.14 % 1.5).toFixed(2));
+  for (let i = 0; i <= 9; i++) { const t = i / 9; lightHTML += makeDetailedBulbHTML(1118 + t * 88, 248 + t * 18, 2.0, "#fef08a", "0.2"); }
+  for (let i = 0; i <= 18; i++) {
+    const t = i / 18;
+    lightHTML += makeDetailedBulbHTML(752 + t * 193, 248 - t * 122, 2.2, "#fef08a", "0.12");
+    lightHTML += makeDetailedBulbHTML(945 + t * 193, 126 + t * 122, 2.2, "#fef08a", "0.14");
+  }
+  for (let i = 0; i <= 20; i++) lightHTML += makeDetailedBulbHTML(775 + i * 17, 344, 2.0, "#93c5fd", "0.17");
+  for (let i = 0; i <= 10; i++) { lightHTML += makeDetailedBulbHTML(776, 250 + i * 19, 1.9, "#fef08a", "0.2"); lightHTML += makeDetailedBulbHTML(1114, 250 + i * 19, 1.9, "#fef08a", "0.5"); }
+  [[810, 272, 48, 44], [921, 272, 48, 44], [1032, 272, 48, 44], [810, 362, 58, 50], [1022, 362, 58, 50]].forEach(([x, y, w, h]) => {
+    for (let k = 0; k <= 4; k++) { lightHTML += makeDetailedBulbHTML(x + (k / 4) * w, y, 1.7, "#60a5fa", "0.3"); lightHTML += makeDetailedBulbHTML(x + (k / 4) * w, y + h, 1.7, "#60a5fa", "0.6"); }
+  });
+  for (let r = 0; r < 3; r++) {
+    for (let i = 0; i < 10; i++) { lightHTML += makeDetailedBulbHTML(792 + i * 8.4, 440 + r * 6, 1.9, r % 2 ? "#fef08a" : "#60a5fa", "0.2"); lightHTML += makeDetailedBulbHTML(1022 + i * 8.4, 440 + r * 6, 1.9, r % 2 ? "#fef08a" : "#60a5fa", "0.5"); }
+  }
+  propHTML += `<circle cx="945" cy="390" r="13" fill="none" stroke="#22c55e" stroke-width="4.5" /><circle cx="945" cy="379" r="3.5" fill="#ef4444" /><g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="1095" cy="432" rx="13" ry="6" fill="none" stroke="#fef08a" stroke-width="2" /><line x1="1086" y1="436" x2="1084" y2="452" stroke="#fef08a" stroke-width="2" /><line x1="1104" y1="436" x2="1106" y2="452" stroke="#fef08a" stroke-width="2" /><path d="M 1084 428 L 1077 416 L 1071 417" fill="none" stroke="#fef08a" stroke-width="2" /><circle cx="1070" cy="417" r="2.2" fill="#ef4444" /></g>`;
+
+  if (act >= 2) {
+    for (let i = 0; i <= 26; i++) lightHTML += `<line x1="${752 + i * 14.8}" y1="248" x2="${752 + i * 14.8}" y2="${266 + (i % 3) * 6}" stroke="#93c5fd" stroke-width="2" class="twinkle" />`;
+    for (let r = 1; r <= 5; r++) {
+      const frac = r / 6, y = 244 - frac * 114, hw = (1 - frac) * 184;
+      for (let k = 0; k <= 12; k++) lightHTML += makeDetailedBulbHTML(945 - hw + (k / 12) * (hw * 2), y, 1.9, r % 2 ? "#60a5fa" : "#fef08a", "0.4");
+    }
+    for (let tier = 0; tier < 6; tier++) {
+      const frac = tier / 6, y = 445 - frac * 108, hw = (1 - frac) * 32;
+      for (let k = 0; k < 6; k++) { lightHTML += makeDetailedBulbHTML(718 - hw + (k / 5) * (hw * 2), y, 2.0, k % 2 ? "#ff4d4d" : "#3fb950", "0.3"); lightHTML += makeDetailedBulbHTML(1225 - hw + (k / 5) * (hw * 2), y, 2.0, k % 2 ? "#f0b429" : "#58a6ff", "0.6"); }
+    }
+    propHTML += `<g><ellipse cx="835" cy="422" rx="23" ry="26" fill="#dc2626" /><rect x="813" y="420" width="44" height="7" fill="#111" /><rect x="830" y="418" width="10" height="11" fill="#facc15" /><circle cx="835" cy="386" r="14" fill="#fde68a" /><ellipse cx="835" cy="395" rx="12" ry="8" fill="#ffffff" /><polygon points="821,378 835,354 849,378" fill="#dc2626" /><rect x="820" y="375" width="30" height="5" rx="2" fill="#fff" /><circle cx="835" cy="352" r="5" fill="#fff" /><rect x="822" y="445" width="10" height="6" fill="#111" /><rect x="838" y="445" width="10" height="6" fill="#111" /></g>`;
+  }
+  if (act >= 3) {
+    for (let i = 0; i <= 14; i++) { const t = i / 14; lightHTML += makeDetailedBulbHTML(948 + t * 92, 128 + t * 20, 2.6, "#ff4d4d", "0.2"); }
+    [294, 324, 390, 420].forEach(y => { for (let i = 0; i <= 16; i++) lightHTML += makeDetailedBulbHTML(780 + i * 20.5, y, 2.0, i % 2 ? "#ff4d4d" : "#60a5fa", "0.3"); });
+    for (let r = 0; r < 4; r++) { for (let i = 0; i <= 20; i++) lightHTML += makeDetailedBulbHTML(710 + i * 25, 464 + r * 9, 1.9, (i + r) % 2 ? "#fef08a" : "#60a5fa", "0.5"); }
+    propHTML += `<text x="945" y="218" fill="#60a5fa" font-size="28" font-weight="900" text-anchor="middle" filter="url(#bulb-glow)" class="twinkle">NOEL</text><polygon points="945,76 953,96 974,96 958,108 964,128 945,116 926,128 932,108 916,96 937,96" fill="#f0b429" filter="url(#bulb-glow)" class="twinkle" /><polygon class="spotlight-beam" points="990,440 910,10 1070,10" fill="url(#beamGrad)" /><polygon class="spotlight-beam-2" points="890,440 810,10 970,10" fill="url(#beamGrad)" /><rect x="976" y="434" width="28" height="14" fill="#475569" /><rect x="876" y="434" width="28" height="14" fill="#475569" />`;
+  }
+  props.innerHTML = propHTML; lights.innerHTML = lightHTML;
+}
+
+function renderStats() {
+  const amps = getCurrentAmps(), maxAmps = getMaxAmps(), loadPct = Math.round((amps / maxAmps) * 100);
+  const lumens = getYourLumens(), target = getTargetLumens(), act = getCurrentAct();
+
+  if (act !== lastRenderedAct) {
+    renderGaryHouse();
+    renderHouseLights();
+    buildUpgradesUI();
+    checkStoryEvents();
+  }
+
+  const actNames = { 1: "ACT 1", 2: "ACT 2", 3: "ACT 3", 4: "ACT 4", 5: "ACT 5: BLOCK", 6: "ACT 6: CLARKSVILLE" };
+  document.getElementById("act-badge").textContent = actNames[act];
+  document.getElementById("elapsed-time").textContent = formatElapsed(state.elapsedSeconds);
+  document.getElementById("cash").textContent = state.adminInfMoney ? "∞ (ADMIN)" : state.cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById("ready-strands").textContent = state.readyStrands;
+  document.getElementById("badge-ready").textContent = state.readyStrands;
+  document.getElementById("hung-strands").textContent = state.hungStrands;
+  document.getElementById("income-rate").textContent = getTotalIncome().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const evPill = document.getElementById("event-pill");
+  if (activeEvent) {
+    evPill.className = `event-pill ${activeEvent.type}`;
+    document.getElementById("event-pill-text").textContent = activeEvent.label;
+    document.getElementById("event-pill-timer").textContent = `${Math.ceil(activeEvent.timeLeft)}s`;
+  } else { evPill.className = "event-pill hidden"; }
+
+  document.getElementById("amps").textContent = amps.toFixed(0);
+  document.getElementById("max-amps").textContent = maxAmps;
+  document.getElementById("amp-pct-label").textContent = `${loadPct}%`;
+  const ampsDisp = document.getElementById("amps-display"), miniFill = document.getElementById("mini-amp-fill");
+  miniFill.style.width = `${Math.min(100, loadPct)}%`;
+
+  if (state.breakerTripped || amps > maxAmps) { ampsDisp.className = "stat-val danger"; miniFill.style.background = "#f85149"; }
+  else if (loadPct >= 75) { ampsDisp.className = "stat-val warn"; miniFill.style.background = "#f0b429"; }
+  else { ampsDisp.className = "stat-val amps"; miniFill.style.background = "#2ea043"; }
+
+  const banner = document.getElementById("power-alert-banner"), bannerTxt = document.getElementById("power-alert-text");
+  const panelBtn = document.getElementById("btn-scene-panel"), powerTab = document.getElementById("tab-btn-power");
+  panelBtn.classList.remove("warn", "alert"); powerTab.classList.remove("power-warn");
+
+  if (state.breakerTripped) {
+    banner.className = "power-alert critical"; bannerTxt.textContent = "⚡ MAIN BREAKER TRIPPED! Yard is dark & income is $0/s!";
+    panelBtn.classList.add("alert"); panelBtn.textContent = "⚡ Breaker (TRIPPED!)"; powerTab.classList.add("power-warn");
+  } else if (amps > maxAmps) {
+    banner.className = "power-alert critical"; bannerTxt.textContent = `🔥 OVERLOADED (${amps.toFixed(0)}/${maxAmps}A)! Thermal load at ${Math.floor(state.thermalLoad)}% — About to trip!`;
+    panelBtn.classList.add("alert"); panelBtn.textContent = `⚡ Breaker (${Math.floor(state.thermalLoad)}%)`; powerTab.classList.add("power-warn");
+  } else if (loadPct >= 75) {
+    const strandsLeft = Math.floor((maxAmps - amps) / getAmpsPerStrand());
+    banner.className = "power-alert caution"; bannerTxt.textContent = `⚠️ HIGH LOAD (${loadPct}%): Only ${strandsLeft} strand${strandsLeft === 1 ? "" : "s"} left before overload!`;
+    panelBtn.classList.add("warn"); panelBtn.textContent = `⚡ Breaker (${loadPct}%)`; powerTab.classList.add("power-warn");
+  } else { banner.className = "power-alert hidden"; panelBtn.textContent = "⚡ Breaker Box"; }
+
+  document.getElementById("btn-scene-yard").classList.toggle("deco-alert", state.uncoveredDecos.length > 0);
+
+  const nextDeco = DECORATIONS.find(d => !state.uncoveredDecos.includes(d.id) && !state.installedDecos.includes(d.id));
+  document.getElementById("next-deco-label").textContent = nextDeco
+    ? `${nextDeco.name} (${state.strandsPulled}/${nextDeco.unlockAt} pulled)` : "All 14 decorations uncovered!";
+  document.getElementById("pull-strand-btn").disabled = benchPhase !== "empty";
+  document.getElementById("pull-batch-label").textContent = getBatchSize();
+  document.getElementById("batch-size-label").textContent = `${getBatchSize()}x`;
+
+  document.getElementById("tangle-clicks-label").textContent = getTangleClicksNeeded();
+  document.getElementById("bulbs-per-click-label").textContent = getBulbsPerClick();
+  const col = state.upgrades.multiColor ? "Multicolor" : "Warm White";
+  const sz = state.upgrades.c9Bulbs ? "C9 Jumbo" : (state.upgrades.c7Bulbs ? "C7 Vintage" : "Mini");
+  document.getElementById("spec-label").textContent = `${getStrandLength()}-Bulb ${col} ${sz}`;
+  document.getElementById("strand-inc-label").textContent = getStrandIncome().toFixed(3);
+  document.getElementById("amps-per-strand").textContent = getAmpsPerStrand().toFixed(2);
+
+  document.getElementById("your-lumens").textContent = lumens.toLocaleString();
+  document.getElementById("rival-label").textContent = act >= 6 ? "Clarksville Goal" : (act === 5 ? "Block Goal" : "Gary");
+  document.getElementById("gary-lumens").textContent = target.toLocaleString();
+  document.getElementById("rivalry-bar").style.width = `${Math.min(100, (lumens / target) * 100)}%`;
+  document.getElementById("gary-status").textContent = act === 6
+    ? "Satellite View: All of Clarksville is blazing—except Gary's lone dark lot!"
+    : (act === 5 ? "The whole block is lighting up behind you (except Gary)! Hit 5M lm for Aerial Clarksville!"
+    : (act === 1 ? "Gary is at 5,000 lm already. You're way behind!"
+    : (act === 2 ? "Gary added icicles & a 12-ft Santa (60,000 lm)!" : "Gary went full airport-runway! Beat 500,000 lm!")));
+
+  const hangBtn = document.getElementById("hang-btn");
+  hangBtn.disabled = !!activeYardTask || state.readyStrands < 1;
+  hangBtn.textContent = activeYardTask
+    ? (activeYardTask.type === "deco" ? "🪜 Installing Deco..." : "🪜 Climbing Ladder...")
+    : `🪜 Hang ${getStrandsPerManualHang()} Strand${getStrandsPerManualHang() > 1 ? "s" : ""} (${getManualHangDuration().toFixed(1)}s)`;
+
+  const kidInt = getAutoHangInterval(), monkInt = getMonkeyInterval(), trkInt = getTruckInterval();
+  document.getElementById("auto-hang-status").textContent = trkInt !== Infinity ? `🚛 Fleet: 15/${trkInt.toFixed(1)}s`
+    : (monkInt !== Infinity ? `🐒 Marcel: 3/${monkInt.toFixed(1)}s` : (kidInt !== Infinity ? `Kid: 1/${kidInt.toFixed(1)}s` : "Locked"));
+
+  const zapBtn = document.getElementById("zap-btn");
+  if (state.upgrades.lightKeeper > 0) {
+    zapBtn.classList.remove("hidden"); zapBtn.disabled = benchPhase !== "testing" || zapCooldown > 0;
+    zapBtn.textContent = zapCooldown > 0 ? `⚡ Recharging (${zapCooldown.toFixed(1)}s)` : "⚡ LightKeeper Zap (Ready)";
+  } else { zapBtn.classList.add("hidden"); }
+
+  const brkBtn = document.getElementById("reset-breaker-btn");
+  brkBtn.disabled = !state.breakerTripped; brkBtn.textContent = state.breakerTripped ? "⚡ FLIP BACK ON" : "ONLINE";
+  document.getElementById("breaker-status-text").textContent = state.breakerTripped
+    ? "TRIPPED! All yard lights are dark. Flip back on or upgrade Power!"
+    : (amps > maxAmps ? "WARNING: Overloaded! Thermal load rising!" : "Status: ONLINE — Power flowing smoothly.");
+  document.getElementById("thermal-pct").textContent = `${Math.floor(state.thermalLoad)}%`;
+  document.getElementById("thermal-bar").style.width = `${Math.min(100, state.thermalLoad)}%`;
+
+  const finBtn = document.getElementById("start-finale-btn");
+  if (state.wonFinale) { finBtn.disabled = true; finBtn.textContent = "🏆 ACT 4 WON — BLOCK & CLARKSVILLE ACTIVE!"; }
+  else if (lumens >= 500000 && !state.breakerTripped) { finBtn.disabled = false; finBtn.textContent = "📺 GO LIVE: START 30-SECOND GRID FINALE!"; }
+  else { finBtn.disabled = true; finBtn.textContent = `🔒 LOCKED (${lumens.toLocaleString()} / 500,000 Lumens)`; }
+
+  document.getElementById("admin-inf-money-btn").textContent = `💰 Toggle Infinite Money: ${state.adminInfMoney ? "ON" : "OFF"}`;
+  updateUpgradesUI();
+}
+
+// ==========================================
+// 11. DELTA-TIME LOOP & SAVE/LOAD
+// ==========================================
+function tick(dt) {
+  state.elapsedSeconds += dt;
+  if (finaleActive) { tickFinale(dt); return; }
+
+  if (activeEvent) { activeEvent.timeLeft -= dt; if (activeEvent.timeLeft <= 0) activeEvent = null; }
+  else if (state.hungStrands >= 1) { nextEventTimer -= dt; if (nextEventTimer <= 0) { triggerRandomEvent(); nextEventTimer = 48 + Math.random() * 32; } }
+
+  state.cash += getTotalIncome() * dt;
+  if (zapCooldown > 0) zapCooldown = Math.max(0, zapCooldown - dt);
+
+  const amps = getCurrentAmps(), maxAmps = getMaxAmps();
+  if (!state.breakerTripped) {
+    if (amps > maxAmps) {
+      const overRatio = (amps - maxAmps) / 20;
+      const genDamp = state.upgrades.generator ? 0.5 : 1.0;
+      state.thermalLoad += (7 + overRatio * 9) * genDamp * dt;
+      if (state.thermalLoad >= 100) {
+        state.thermalLoad = 100; state.breakerTripped = true; SFX.trip(); renderHouseLights();
+        showToast("first_trip", "⚡ Breaker Tripped!", "The living room went dark! Head to the Breaker Box to flip it back on.", true, "neg");
+      }
+    } else if (state.thermalLoad > 0) { state.thermalLoad = Math.max(0, state.thermalLoad - 12 * dt); }
+  }
+
+  if (activeYardTask) {
+    activeYardTask.elapsed += dt;
+    document.getElementById("hang-progress").style.width = `${Math.min(100, (activeYardTask.elapsed / activeYardTask.duration) * 100)}%`;
+    if (activeYardTask.elapsed >= activeYardTask.duration) {
+      const done = activeYardTask; activeYardTask = null;
+      document.getElementById("hang-progress").style.width = "0%";
+      if (done.type === "strand") completeHang(getStrandsPerManualHang());
+      else completeInstallDeco(done.decoId);
+    }
+  }
+
+  const kidInt = getAutoHangInterval();
+  if (kidInt !== Infinity && state.readyStrands > 0) { autoHangTimer += dt; if (autoHangTimer >= kidInt) { autoHangTimer = 0; completeHang(1); } }
+  const monkInt = getMonkeyInterval();
+  if (monkInt !== Infinity && state.readyStrands > 0) { monkeyTimer += dt; if (monkeyTimer >= monkInt) { monkeyTimer = 0; completeHang(3); } }
+  const trkInt = getTruckInterval();
+  if (trkInt !== Infinity && state.readyStrands > 0) { truckTimer += dt; if (truckTimer >= trkInt) { truckTimer = 0; completeHang(15); } }
+
+  const detangleLvl = state.upgrades.detangleCrew || 0;
+  if (detangleLvl > 0 && (benchPhase === "empty" || benchPhase === "tangled")) {
+    const interval = Math.max(0.15, 1.8 / (1 + (detangleLvl - 1) * 0.55)) / getEventSpeedMult();
+    autoDetangleTimer += dt;
+    if (autoDetangleTimer >= interval) {
+      autoDetangleTimer = 0;
+      if (benchPhase === "empty") pullStrandFromPile();
+      else if (benchPhase === "tangled") detangleClick();
+    }
+  }
+
+  const kidLvl = state.upgrades.kids || 0;
+  if (benchPhase === "testing" && currentStrand) {
+    if (state.upgrades.kidsLightKeeper > 0 && state.upgrades.lightKeeper > 0 && zapCooldown <= 0) zapStrand();
+    else if (kidLvl > 0) {
+      const interval = Math.max(0.25, 3.6 / (1 + (kidLvl - 1) * 0.4)) / getEventSpeedMult();
+      autoTestTimer += dt;
+      if (autoTestTimer >= interval) {
+        autoTestTimer = 0;
+        const penLvl = state.upgrades.voltagePen || 0;
+        let idx = currentStrand.findIndex(b => b.isDead && !b.fixed && (penLvl >= 2 || b.revealed));
+        if (idx === -1) idx = currentStrand.findIndex(b => !b.checked);
+        if (idx !== -1) clickBulb(idx);
+      }
+    }
+  }
+
+  const elfInt = getElfInterval();
+  if (elfInt !== Infinity) { elfTimer += dt; if (elfTimer >= elfInt) { elfTimer = 0; const p = 1 + getBatchSize(); state.strandsPulled += p; state.readyStrands += p; state.cash += getStrandPay() * p; checkUncoveredDecorations(); } }
+  const hoaInt = getHoaInterval();
+  if (hoaInt !== Infinity) { hoaTimer += dt; if (hoaTimer >= hoaInt) { hoaTimer = 0; state.strandsPulled += 12; state.readyStrands += 12; state.cash += getStrandPay() * 12; checkUncoveredDecorations(); } }
+}
+
+function gameLoop() {
+  const now = Date.now(), dt = Math.min(5, Math.max(0, (now - state.lastTick) / 1000));
+  state.lastTick = now; tick(dt);
+  if (!finaleActive) renderStats();
+  requestAnimationFrame(gameLoop);
+}
+
+function saveGame() { state.lastTick = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function loadGame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw), def = createDefaultState();
+    state = { ...def, ...parsed, upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) }, uncoveredDecos: parsed.uncoveredDecos || [], installedDecos: parsed.installedDecos || [], eventLog: parsed.eventLog || [], seenEvents: parsed.seenEvents || {} };
+    state.lastTick = Date.now();
+  } catch (e) { state = createDefaultState(); }
+}
+
+// ==========================================
+// 12. EVENTS, ADMIN TOOLS & BOOT
+// ==========================================
+function setScene(scene) {
+  activeScene = scene;
+  ["garage", "yard", "panel"].forEach(s => {
+    document.getElementById(`scene-${s}`).classList.toggle("hidden", s !== scene);
+    document.getElementById(`btn-scene-${s}`).classList.toggle("active", s === scene);
+  });
+}
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  buildUpgradesUI();
+}
+function toggleDrawer(which, forceOpen = null) {
+  const upg = document.getElementById("upgrade-drawer"), log = document.getElementById("log-drawer");
+  const target = which === "log" ? log : upg, other = which === "log" ? upg : log;
+  const shouldOpen = forceOpen !== null ? forceOpen : target.classList.contains("collapsed");
+  if (shouldOpen) { other.classList.add("collapsed"); target.classList.remove("collapsed"); }
+  else { target.classList.add("collapsed"); }
+}
+
+document.getElementById("btn-scene-garage").addEventListener("click", () => setScene("garage"));
+document.getElementById("btn-scene-yard").addEventListener("click", () => setScene("yard"));
+document.getElementById("btn-scene-panel").addEventListener("click", () => setScene("panel"));
+document.getElementById("toggle-drawer-btn").addEventListener("click", () => toggleDrawer("upgrades"));
+document.getElementById("close-drawer-btn").addEventListener("click", () => toggleDrawer("upgrades", false));
+document.getElementById("toggle-log-btn").addEventListener("click", () => toggleDrawer("log"));
+document.getElementById("close-log-btn").addEventListener("click", () => toggleDrawer("log", false));
+document.getElementById("power-alert-banner").addEventListener("click", () => { setScene("panel"); setTab("power"); toggleDrawer("upgrades", true); });
+document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+
+// Admin Tools
+document.getElementById("toggle-admin-btn").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
+document.getElementById("admin-inf-money-btn").addEventListener("click", () => { state.adminInfMoney = !state.adminInfMoney; renderStats(); });
+document.getElementById("admin-add-strands-btn").addEventListener("click", () => { state.readyStrands += 150; state.strandsPulled += 150; checkUncoveredDecorations(); renderStats(); });
+document.getElementById("admin-unlock-block-btn").addEventListener("click", () => {
+  state.wonFinale = true;
+  if (state.hungStrands < 200) state.hungStrands = 200;
+  document.getElementById("admin-modal").classList.add("hidden");
+  setScene("yard");
+  showAnnouncement("act5_block_modal", "🏘️🎉", "ACT 5: THE WHOLE NEIGHBORHOOD RALLIES BEHIND YOU!", "The HOA President tore up his citation pad, and every neighbor on the block showed up with extension cords, ladders, and hot cocoa. They're handing you their houses to light up the entire street—except Gary, who locked his gate in total darkness!");
+  renderGaryHouse(); renderHouseLights(); buildUpgradesUI(); renderStats();
+});
+document.getElementById("admin-unlock-town-btn").addEventListener("click", () => {
+  state.wonFinale = true;
+  if (state.hungStrands < 4500) state.hungStrands = 4500;
+  state.upgrades.droneSwarm = 5; state.upgrades.nuclearTap = 2;
+  document.getElementById("admin-modal").classList.add("hidden");
+  setScene("yard");
+  renderGaryHouse(); renderHouseLights(); buildUpgradesUI(); checkStoryEvents(); renderStats();
+});
+document.getElementById("admin-trigger-event-btn").addEventListener("click", () => { document.getElementById("admin-modal").classList.add("hidden"); triggerRandomEvent(); });
+
+document.getElementById("pile-click-area").addEventListener("click", pullStrandFromPile);
+document.getElementById("detangle-btn").addEventListener("click", detangleClick);
+document.getElementById("hang-btn").addEventListener("click", startManualHang);
+document.getElementById("zap-btn").addEventListener("click", zapStrand);
+document.getElementById("reset-breaker-btn").addEventListener("click", resetBreaker);
+document.getElementById("start-finale-btn").addEventListener("click", startFinale);
+document.getElementById("vent-heat-btn").addEventListener("click", ventHeat);
+document.getElementById("gen-boost-btn").addEventListener("click", useGeneratorBoost);
+document.getElementById("mash-breaker-btn").addEventListener("click", mashMasterBreaker);
+document.getElementById("mute-btn").addEventListener("click", (e) => { muted = !muted; e.target.textContent = muted ? "🔇" : "🔊"; });
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (confirm("Reset your Christmas display and start over?")) {
+    localStorage.removeItem(SAVE_KEY);
+    state = createDefaultState();
+    benchPhase = "empty"; currentStrand = null; activeYardTask = null; activeEvent = null; lastRenderedAct = -1;
+    buildUpgradesUI(); renderWorkbench(); renderDecoQueue(); renderInstalledDecos();
+    renderHouseLights(); renderGaryHouse(); renderEventLog(); renderStats();
+  }
+});
+
+setInterval(saveGame, 10000);
+window.addEventListener("beforeunload", saveGame);
+
+loadGame();
+buildUpgradesUI();
+renderWorkbench();
+renderDecoQueue();
+renderInstalledDecos();
+renderHouseLights();
+renderGaryHouse();
+renderEventLog();
+renderStats();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
+
