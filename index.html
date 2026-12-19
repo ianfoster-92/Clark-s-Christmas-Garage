@@ -1525,9 +1525,31 @@ function renderInstalledDecos() {
 
 function renderAerialTownMap() {
   const lotsLayer = document.getElementById("aerial-lots-layer"), lightsLayer = document.getElementById("aerial-lights-layer"), halo = document.getElementById("aerial-city-halo");
-  if (state.breakerTripped) { lightsLayer.innerHTML = ""; halo.setAttribute("opacity", "0.05"); return; 
-                            
-                              // Render Town-Level Decorations on the Aerial Map
+  if (state.breakerTripped) { lightsLayer.innerHTML = ""; halo.setAttribute("opacity", "0.05"); return; }
+
+  const palette = getLightPalette(), progress = Math.min(1, getYourLumens() / 25000000);
+  halo.setAttribute("opacity", (0.25 + progress * 0.75).toFixed(2));
+  const litLotCount = Math.min(AERIAL_LOTS.length, Math.max(4, Math.ceil(AERIAL_LOTS.length * Math.min(1, progress * 1.15 + 0.15))));
+  let lotHtml = "", lightHtml = "";
+
+  AERIAL_LOTS.forEach((lot, idx) => {
+    const isLit = idx < litLotCount;
+    lotHtml += `<rect x="${lot.x}" y="${lot.y}" width="${lot.w}" height="${lot.h}" rx="5" fill="${isLit ? "rgba(250, 204, 21, 0.16)" : "#0d1320"}" stroke="${isLit ? "#fef08a" : "#1e293b"}" stroke-width="${isLit ? "1.8" : "1"}" />`;
+    lotHtml += `<rect x="${lot.x + 18}" y="${lot.y + 15}" width="${lot.w - 36}" height="${lot.h - 30}" fill="${isLit ? "#1e293b" : "#111827"}" />`;
+    if (isLit) {
+      for (let i = 0; i < 5; i++) {
+        const px = lot.x + 8 + (i / 4) * (lot.w - 16);
+        lightHtml += makeDetailedBulbHTML(px, lot.y + 6, 2.5, palette[(i + idx) % palette.length], "0.2");
+        lightHtml += makeDetailedBulbHTML(px, lot.y + lot.h - 6, 2.5, palette[(i + idx + 2) % palette.length], "0.5");
+      }
+      lightHtml += makeDetailedBulbHTML(lot.x + 6, lot.y + lot.h / 2, 2.5, palette[idx % palette.length], "0.3");
+      lightHtml += makeDetailedBulbHTML(lot.x + lot.w - 6, lot.y + lot.h / 2, 2.5, palette[(idx + 1) % palette.length], "0.6");
+    }
+  });
+  for (let i = 0; i < 16; i++) { const ang = (i / 16) * Math.PI * 2; lightHtml += makeDetailedBulbHTML(600 + Math.cos(ang) * 56, 340 + Math.sin(ang) * 56, 3.2, palette[i % palette.length], "0.2"); }
+  lotsLayer.innerHTML = lotHtml; lightsLayer.innerHTML = lightHtml;
+
+  // Render Town-Level Decorations on the Aerial Map
   const decoLayer = document.getElementById("aerial-decos-layer");
   let dHtml = "";
   if (state.installedDecos.includes("streetCanopy")) {
