@@ -627,6 +627,19 @@
 
         <g id="aerial-lots-layer"></g>
         <g id="aerial-lights-layer" filter="url(#aerial-glow)"></g>
+                <!-- Town Landmarks (Water Tower & City Hall) -->
+        <g id="aerial-landmarks">
+          <!-- Clarksville Water Tower (Top-Right) -->
+          <circle cx="1095" cy="72" r="24" fill="#1e293b" stroke="#475569" stroke-width="3" />
+          <text x="1095" y="76" fill="#94a3b8" font-size="8" font-weight="900" text-anchor="middle">WATER</text>
+          <!-- City Hall (Top-Left) -->
+          <rect x="70" y="54" width="90" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <text x="115" y="76" fill="#94a3b8" font-size="9" font-weight="900" text-anchor="middle">CITY HALL</text>
+        </g>
+
+        <!-- Installed Town-Level Decorations Layer -->
+        <g id="aerial-decos-layer" filter="url(#aerial-glow)"></g>
+
 
         <g>
           <rect x="636" y="444" width="114" height="92" rx="6" fill="#020305" stroke="#7f1d1d" stroke-width="2.5" stroke-dasharray="5 4" />
@@ -1191,7 +1204,15 @@ function checkStoryEvents() {
   if (getCurrentAct() === 6) {
     showAnnouncement("act6_clarksville_modal", "🗝️🌆", "KEY TO THE CITY: WELCOME TO CLARKSVILLE!",
       "After blinding a passing 747 and uniting the entire block, the Mayor just marched up your driveway with a giant brass Key to the City! By unanimous emergency vote, the town has officially been renamed CLARKSVILLE in your honor. The satellite map is now live—light up every last street in town, leaving Gary's house as the lone dark spot visible from orbit!");
+    if (getYourLumens() >= 25000000) {
+    showAnnouncement(
+      "game_complete_modal",
+      "🏆🛰️✨",
+      "CONGRATULATIONS: YOU BEAT CLARK'S GARAGE!",
+      `Astronauts aboard the ISS just radioed Houston: Clarksville is officially the brightest spot on Earth—except for one tiny, pitch-black square where Gary lives! Final Time: ${formatElapsed(state.elapsedSeconds)} | Total Strands Hung: ${state.hungStrands.toLocaleString()} | Peak Lumens: ${getYourLumens().toLocaleString()} lm. You can close this to keep playing in Endless Mode or hit Reset to try for a faster run!`
+    );
   }
+}
 }
 
 function pullStrandFromPile() {
@@ -1504,7 +1525,27 @@ function renderInstalledDecos() {
 
 function renderAerialTownMap() {
   const lotsLayer = document.getElementById("aerial-lots-layer"), lightsLayer = document.getElementById("aerial-lights-layer"), halo = document.getElementById("aerial-city-halo");
-  if (state.breakerTripped) { lightsLayer.innerHTML = ""; halo.setAttribute("opacity", "0.05"); return; }
+  if (state.breakerTripped) { lightsLayer.innerHTML = ""; halo.setAttribute("opacity", "0.05"); return; 
+                            
+                              // Render Town-Level Decorations on the Aerial Map
+  const decoLayer = document.getElementById("aerial-decos-layer");
+  let dHtml = "";
+  if (state.installedDecos.includes("streetCanopy")) {
+    dHtml += `<line x1="420" y1="420" x2="780" y2="420" stroke="#fef08a" stroke-width="6" stroke-dasharray="10 8" class="twinkle" />`;
+  }
+  if (state.installedDecos.includes("iceRink")) {
+    dHtml += `<ellipse cx="600" cy="490" rx="26" ry="38" fill="rgba(147, 197, 253, 0.85)" stroke="#ffffff" stroke-width="2.5" />`;
+  }
+  if (state.installedDecos.includes("townTree")) {
+    dHtml += `<circle cx="600" cy="340" r="36" fill="rgba(34, 197, 94, 0.85)" stroke="#fef08a" stroke-width="3" class="twinkle" />
+              <polygon points="600,318 605,332 620,332 608,340 612,354 600,346 588,354 592,340 580,332 595,332" fill="#fef08a" />`;
+  }
+  if (state.installedDecos.includes("waterCrown")) {
+    dHtml += `<circle cx="1095" cy="72" r="28" fill="none" stroke="#f0b429" stroke-width="5" stroke-dasharray="6 5" class="twinkle" />
+              <circle cx="1095" cy="72" r="14" fill="#fef08a" opacity="0.85" class="twinkle" />`;
+  }
+  if (decoLayer) decoLayer.innerHTML = dHtml;
+}
 
   const palette = getLightPalette(), progress = Math.min(1, getYourLumens() / 25000000);
   halo.setAttribute("opacity", (0.25 + progress * 0.75).toFixed(2));
