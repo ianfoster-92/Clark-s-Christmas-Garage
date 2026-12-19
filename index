@@ -272,6 +272,8 @@
     button.danger:hover:not(:disabled) { background: #da3633; }
     button.finale-btn { width: 100%; padding: 0.9rem; font-size: 0.98rem; font-weight: 800; background: linear-gradient(90deg, #b62324, #d29922); border: 2px solid #ffe082; }
     .hidden { display: none !important; }
+    button.finale-btn:disabled { color: rgba(255, 255, 255, 0.85); opacity: 0.65; }
+
 
     /* STORY TOAST & MODALS */
     .story-toast {
@@ -310,8 +312,11 @@
       .workbench-surface { transform: none; padding: 1rem 0.6rem; min-height: 92px; }
       .garage-footer { padding: 0.5rem 0.7rem; font-size: 0.76rem; }
 
-      .yard-rivalry-overlay { top: 8px; left: 8px; right: 8px; width: auto; padding: 0.5rem 0.7rem; }
-      .yard-controls-overlay { bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 36vh; padding: 0.6rem 0.75rem; }
+      #scene-yard { justify-content: space-between; padding: 0.5rem; gap: 0.5rem; }
+      .yard-svg-wrap { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+      .yard-rivalry-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; padding: 0.5rem 0.7rem; }
+      .yard-controls-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; max-height: 34vh; padding: 0.6rem 0.75rem; }
+
 
       /* Bottom-sheet style drawer on mobile */
       .side-drawer {
@@ -489,7 +494,7 @@
   <section id="scene-yard" class="scene-view hidden">
     <div class="yard-svg-wrap" id="yard-wrap">
 
-      <svg id="house-svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <svg id="house-svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#04070f" />
