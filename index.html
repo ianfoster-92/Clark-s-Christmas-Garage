@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Clark's Garage — Mobile &amp; Desktop Edition</title>
+  <title>Clark's Garage — Holiday Edition</title>
   <style>
     :root {
-      --bg: #070a10;
-      --panel: rgba(17, 22, 31, 0.88);
-      --panel-solid: #141923;
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #e6edf3;
-      --muted: #9aa4b2;
-      --green: #2ea043;
-      --red: #f85149;
-      --gold: #f0b429;
-      --blue: #58a6ff;
+      --bg: #120e0b;
+      --panel: rgba(28, 21, 16, 0.90);
+      --panel-solid: #1e1712;
+      --border: rgba(232, 185, 110, 0.24);
+      --ink: #0b0806;
+      --text: #f5efe6;
+      --muted: #b8a894;
+      --green: #2d6a43;
+      --green-hover: #388253;
+      --red: #b53429;
+      --red-hover: #cc3e32;
+      --gold: #e8aa3a;
+      --blue: #7ab3cf;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -33,9 +36,10 @@
     .top-hud {
       flex-shrink: 0;
       z-index: 100;
-      background: rgba(11, 14, 20, 0.94);
+      background: linear-gradient(180deg, rgba(32, 23, 17, 0.97) 0%, rgba(20, 15, 11, 0.97) 100%);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid rgba(232, 170, 58, 0.32);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
       padding: 0.45rem 0.85rem;
       display: flex;
       flex-wrap: wrap;
@@ -45,36 +49,43 @@
     }
     .hud-left { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; }
     .act-pill {
-      background: var(--gold); color: #000;
-      font-weight: 800; padding: 0.2rem 0.5rem;
+      background: linear-gradient(180deg, #f0b849, #c9881c);
+      color: #1a1108;
+      border: 1.5px solid var(--ink);
+      font-weight: 900; padding: 0.22rem 0.55rem;
       border-radius: 6px; font-size: 0.72rem; text-transform: uppercase;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.4);
     }
     .stat-group { display: flex; flex-direction: column; }
-    .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .stat-val { font-size: 0.98rem; font-weight: 700; line-height: 1.15; }
-    .stat-val.cash { color: #3fb950; }
-    .stat-val.time { color: #a5d6ff; font-variant-numeric: tabular-nums; }
-    .stat-val.amps { color: #3fb950; }
+    .stat-val.cash { color: #6ee798; }
+    .stat-val.time { color: #f3d5a5; font-variant-numeric: tabular-nums; }
+    .stat-val.amps { color: #6ee798; }
     .stat-val.warn { color: var(--gold); }
-    .stat-val.danger { color: var(--red); animation: pulseText 0.7s infinite alternate; }
+    .stat-val.danger { color: #ff6b60; animation: pulseText 0.7s infinite alternate; }
     @keyframes pulseText { from { opacity: 0.6; } to { opacity: 1; } }
 
     .mini-amp-track {
-      width: 90px; height: 5px; background: #0b0e14;
+      width: 90px; height: 5px; background: #0f0b08;
       border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-top: 2px;
     }
-    .mini-amp-fill { height: 100%; width: 0%; background: #2ea043; transition: width 0.2s, background 0.2s; }
+    .mini-amp-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s, background 0.2s; }
 
     .hud-center { display: flex; gap: 0.35rem; }
     .scene-btn {
       padding: 0.42rem 0.78rem; font-size: 0.82rem; font-weight: 700;
-      background: rgba(255,255,255,0.06); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s;
+      background: rgba(255, 240, 215, 0.07); color: var(--muted);
+      border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s;
       touch-action: manipulation;
     }
-    .scene-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+    .scene-btn.active {
+      background: var(--green); color: #fff;
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 170, 58, 0.25);
+    }
     .scene-btn.warn { border-color: var(--gold); color: #ffe082; }
-    .scene-btn.alert { border-color: var(--red); color: #ff9999; animation: pulseRed 0.8s infinite alternate; }
+    .scene-btn.alert { border-color: #ff6b60; color: #ffb3ad; animation: pulseRed 0.8s infinite alternate; }
     .scene-btn.deco-alert { border-color: var(--gold); color: var(--gold); }
     .hud-right { display: flex; gap: 0.35rem; align-items: center; }
 
@@ -85,90 +96,108 @@
     /* ACTIVE RANDOM EVENT PILL & GLOBAL POWER ALERT */
     .event-pill {
       position: absolute; top: 8px; left: 10px; z-index: 94;
-      padding: 0.35rem 0.7rem; border-radius: 99px; font-size: 0.76rem; font-weight: 700;
+      padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.76rem; font-weight: 700;
       backdrop-filter: blur(8px); display: flex; align-items: center; gap: 0.45rem;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45); max-width: calc(100% - 20px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5); max-width: calc(100% - 20px);
     }
-    .event-pill.pos { background: rgba(20, 56, 30, 0.92); border: 1.5px solid #3fb950; color: #a7f3d0; }
-    .event-pill.neg { background: rgba(66, 20, 20, 0.92); border: 1.5px solid #f85149; color: #fecaca; }
+    .event-pill.pos { background: rgba(24, 61, 37, 0.94); border: 1.5px solid #52b778; color: #d8f3dc; }
+    .event-pill.neg { background: rgba(74, 22, 18, 0.94); border: 1.5px solid #e05246; color: #ffd6d2; }
 
     .power-alert {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
       z-index: 95; padding: 0.45rem 0.85rem; border-radius: 8px;
       font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.65rem;
-      cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.55);
       max-width: calc(100% - 16px);
     }
-    .power-alert.caution { background: rgba(45, 34, 10, 0.92); border: 2px solid var(--gold); color: #ffe082; }
-    .power-alert.critical { background: rgba(58, 14, 14, 0.94); border: 2px solid var(--red); color: #ffb3b0; animation: pulseRed 0.7s infinite alternate; }
+    .power-alert.caution { background: rgba(54, 38, 12, 0.94); border: 2px solid var(--gold); color: #ffe4a1; }
+    .power-alert.critical { background: rgba(68, 18, 14, 0.95); border: 2px solid #ff6b60; color: #ffc5bf; animation: pulseRed 0.7s infinite alternate; }
 
     /* SCENE 1: GARAGE */
     #scene-garage {
-      background: radial-gradient(circle at 50% 15%, #1d2430 0%, #090c12 85%);
+      background: radial-gradient(circle at 50% 10%, #2a1f16 0%, #110c09 85%);
       align-items: center; justify-content: space-between;
       padding: 0.85rem 1rem 1rem; overflow-y: auto; gap: 0.65rem;
     }
     .pile-container {
-      width: 100%; max-width: 980px; flex: 1; min-height: 170px; max-height: 48vh;
-      background: #141923;
-      border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 980px; flex: 1; min-height: 185px; max-height: 52vh;
+      background: #1a130e;
+      border: 2.5px solid rgba(232, 170, 58, 0.35);
+      border-radius: 12px;
       overflow: hidden; position: relative; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0,0,0,0.8);
       touch-action: manipulation;
     }
     .pile-container:hover { border-color: var(--gold); }
+    .garage-bg-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .pile-container:hover .garage-bg-img { transform: scale(1.02); }
+    .pile-container:active .garage-bg-img { transform: scale(0.99); }
+
     .pile-overlay {
       position: absolute; bottom: 8px; left: 8px; right: 8px;
       display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-      background: rgba(11, 14, 20, 0.92); border: 1px solid var(--border);
-      padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;
+      background: rgba(20, 14, 10, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid var(--border);
+      padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.82rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
+
     .garage-room { width: 100%; max-width: 980px; perspective: 800px; flex-shrink: 0; }
     .workbench-surface {
-      background: linear-gradient(180deg, #423226 0%, #2a1f17 100%);
-      border-top: 5px solid #594433; border-bottom: 12px solid #18110c;
-      border-radius: 8px; padding: 1.4rem 0.9rem; transform: rotateX(8deg);
-      box-shadow: 0 18px 30px rgba(0,0,0,0.65); position: relative; min-height: 106px;
+      background: linear-gradient(180deg, #543b27 0%, #382618 100%);
+      border: 2px solid var(--ink);
+      border-top: 5px solid #6e4e35;
+      border-bottom: 12px solid #1f140c;
+      border-radius: 8px; padding: 1.4rem 0.9rem; transform: rotateX(7deg);
+      box-shadow: 0 16px 28px rgba(0,0,0,0.65); position: relative; min-height: 106px;
       display: flex; align-items: center; justify-content: center;
     }
     .wire { position: absolute; top: 50%; left: 1rem; right: 1rem; height: 5px; background: #1d4226; transform: translateY(-50%); z-index: 1; }
     .strand { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; position: relative; z-index: 2; gap: 8px; touch-action: none; }
     .batch-badge {
       position: absolute; top: 6px; right: 10px; z-index: 4;
-      background: rgba(240, 180, 41, 0.2); border: 1px solid var(--gold);
+      background: rgba(232, 170, 58, 0.22); border: 1px solid var(--gold);
       color: var(--gold); font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 99px;
     }
     .tangle-box { z-index: 3; text-align: center; width: 100%; max-width: 360px; }
     .tangle-btn {
-      background: #1f4d2e; border: 2px dashed #56d364; color: #fff;
+      background: #235334; border: 2px dashed #6ee798; color: #fff;
       padding: 0.75rem 1rem; font-size: 0.95rem; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%;
       touch-action: manipulation;
     }
-    .tangle-btn:hover { background: #27633b; }
+    .tangle-btn:hover { background: #2d6a43; }
 
     .bulb {
       width: 34px; height: 44px; border-radius: 50% 50% 45% 45%;
-      background: #2b313a; border: 2px solid #484f58; cursor: pointer; position: relative;
+      background: #2d2824; border: 2px solid #5c5147; cursor: pointer; position: relative;
       transition: transform 0.08s; display: flex; align-items: center; justify-content: center;
-      font-size: 0.7rem; color: rgba(255,255,255,0.65); user-select: none; touch-action: manipulation;
+      font-size: 0.7rem; color: rgba(255,245,230,0.7); user-select: none; touch-action: manipulation;
     }
     .bulb.size-c7 { width: 38px; height: 48px; }
     .bulb.size-c9 { width: 42px; height: 52px; font-size: 0.78rem; }
     .bulb::before { content: ""; position: absolute; top: -7px; width: 14px; height: 8px; background: #1d4226; border-radius: 2px; }
     .bulb:hover:not(.checked-good):not(.fixed) { transform: scale(1.1); }
-    .bulb.checked-good { background: #26422e; border-color: #3fb950; color: #3fb950; cursor: default; }
-    .bulb.fixed { background: #355c3e; border-color: #7ee787; color: #7ee787; cursor: default; }
-    .bulb.dead-hint { border-color: var(--red); box-shadow: 0 0 12px rgba(248, 81, 73, 0.9); animation: pulseRed 0.9s infinite alternate; }
+    .bulb.checked-good { background: #22442c; border-color: #52b778; color: #6ee798; cursor: default; }
+    .bulb.fixed { background: #2e5c3b; border-color: #86efac; color: #86efac; cursor: default; }
+    .bulb.dead-hint { border-color: #ff6b60; box-shadow: 0 0 12px rgba(248, 81, 73, 0.9); animation: pulseRed 0.9s infinite alternate; }
     @keyframes pulseRed { from { box-shadow: 0 0 4px rgba(248, 81, 73, 0.45); } to { box-shadow: 0 0 14px rgba(248, 81, 73, 1); } }
 
     .garage-footer {
       width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center;
-      gap: 0.75rem; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border);
+      gap: 0.75rem; flex-wrap: wrap; background: var(--panel); border: 1.5px solid var(--border);
       padding: 0.6rem 0.9rem; border-radius: 10px; flex-shrink: 0;
     }
 
     /* SCENE 2: YARD / BLOCK / AERIAL TOWN */
-    #scene-yard { background: #060a14; position: relative; }
+    #scene-yard { background: #070b14; position: relative; }
     .yard-svg-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
     .yard-svg-wrap.blackout #your-house-group,
     .yard-svg-wrap.blackout #block-expansion-group,
@@ -187,79 +216,81 @@
 
     .yard-rivalry-overlay {
       position: absolute; top: 42px; left: 12px; width: 340px; max-width: calc(100% - 24px);
-      background: rgba(14, 19, 28, 0.85); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.85rem;
+      background: var(--panel); backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 0.6rem 0.85rem;
     }
     .yard-controls-overlay {
       position: absolute; bottom: 12px; left: 12px; width: 420px; max-width: calc(100% - 24px);
-      max-height: 38vh; overflow-y: auto; background: rgba(14, 19, 28, 0.88); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
+      max-height: 38vh; overflow-y: auto; background: var(--panel); backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
     }
 
     /* SCENE 3: BREAKER BOX */
     #scene-panel {
-      background: radial-gradient(circle at 50% 40%, #1c222d 0%, #090c12 85%);
+      background: radial-gradient(circle at 50% 40%, #261d17 0%, #110c09 85%);
       align-items: center; justify-content: flex-start; padding: 1rem; overflow-y: auto;
     }
     .breaker-wrapper {
       width: 100%; max-width: 640px; background: var(--panel); backdrop-filter: blur(10px);
-      border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin: auto 0;
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 1.25rem; margin: auto 0;
     }
-    .breaker-cabinet { background: #1c2128; border: 4px solid #3a424d; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .breaker-cabinet { background: #262220; border: 4px solid #4a4038; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
     .breaker-switch {
       display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-      background: #0d1117; border: 1px solid var(--border); padding: 0.8rem 0.95rem; border-radius: 6px; margin-bottom: 0.8rem;
+      background: #14100d; border: 1px solid var(--border); padding: 0.8rem 0.95rem; border-radius: 6px; margin-bottom: 0.8rem;
     }
 
     /* SIDE DRAWERS */
     .side-drawer {
       position: fixed; top: 60px; right: 12px; bottom: 12px; width: 400px; max-width: calc(100vw - 24px);
-      background: rgba(15, 20, 29, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; z-index: 150;
+      background: rgba(24, 18, 14, 0.90); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(232, 170, 58, 0.3); border-radius: 12px; z-index: 150;
       display: flex; flex-direction: column; padding: 0.9rem 1rem;
-      box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.65);
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
     }
     .side-drawer.collapsed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
     .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
     .tabs { display: flex; gap: 0.3rem; margin-bottom: 0.7rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
     .tab-btn { flex: 1; background: rgba(0,0,0,0.35); color: var(--muted); border: 1px solid var(--border); padding: 0.45rem 0.2rem; font-size: 0.76rem; }
-    .tab-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+    .tab-btn.active { background: var(--green); color: #fff; border-color: var(--gold); }
     .tab-btn.power-warn { border-color: var(--gold); color: #ffe082; }
     #upgrades-list, #event-log-list { flex: 1; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
-    .upgrade-row { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; padding: 0.6rem 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .upgrade-row { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; padding: 0.6rem 0; border-top: 1px solid rgba(232, 185, 110, 0.1); }
     .upgrade-row:first-child { border-top: none; padding-top: 0; }
     .upg-title { font-weight: 600; font-size: 0.87rem; }
     .upg-desc { font-size: 0.74rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
-    .badge { display: inline-block; background: rgba(255,255,255,0.1); color: var(--blue); font-size: 0.65rem; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
+    .badge { display: inline-block; background: rgba(232, 170, 58, 0.16); color: #f3c96b; font-size: 0.65rem; padding: 1px 6px; border-radius: 10px; margin-left: 4px; }
 
     /* EVENT LOG ITEMS */
     .log-item { padding: 0.6rem 0.7rem; border-radius: 8px; margin-bottom: 0.55rem; background: rgba(0,0,0,0.35); border-left: 3px solid var(--gold); }
-    .log-item.pos { border-left-color: #3fb950; }
-    .log-item.neg { border-left-color: #f85149; }
+    .log-item.pos { border-left-color: #52b778; }
+    .log-item.neg { border-left-color: #e05246; }
     .log-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
     .log-title { font-weight: 700; font-size: 0.84rem; color: #fff; margin-bottom: 0.2rem; }
-    .log-body { font-size: 0.78rem; color: #d0d7de; line-height: 1.35; }
+    .log-body { font-size: 0.78rem; color: #e2d8cc; line-height: 1.35; }
 
     /* COMMON CONTROLS */
-    .bar-track { width: 100%; height: 12px; background: rgba(0,0,0,0.5); border-radius: 6px; overflow: hidden; margin: 0.35rem 0; border: 1px solid var(--border); }
+    .bar-track { width: 100%; height: 12px; background: rgba(0,0,0,0.55); border-radius: 6px; overflow: hidden; margin: 0.35rem 0; border: 1px solid var(--border); }
     .bar-fill { height: 100%; width: 0%; transition: width 0.15s; }
     .deco-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; background: rgba(0,0,0,0.45); border: 1px solid var(--gold); border-radius: 6px; margin-top: 0.45rem; }
 
     button {
-      background: #238636; color: #fff; border: 1px solid rgba(255,255,255,0.12);
-      padding: 0.48rem 0.78rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.82rem;
-      touch-action: manipulation;
+      background: var(--green); color: #fff; border: 1.5px solid rgba(0,0,0,0.45);
+      padding: 0.48rem 0.78rem; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.82rem;
+      touch-action: manipulation; transition: background 0.12s, transform 0.08s;
     }
-    button:hover:not(:disabled) { background: #2ea043; }
-    button:disabled { background: rgba(255,255,255,0.07); color: #6e7681; cursor: not-allowed; }
-    button.secondary { background: rgba(255,255,255,0.12); }
-    button.secondary:hover:not(:disabled) { background: rgba(255,255,255,0.2); }
-    button.zap { background: #b08800; }
-    button.zap:hover:not(:disabled) { background: #d29922; }
-    button.danger { background: #b62324; }
-    button.danger:hover:not(:disabled) { background: #da3633; }
-    button.finale-btn { width: 100%; padding: 0.9rem; font-size: 0.98rem; font-weight: 800; background: linear-gradient(90deg, #b62324, #d29922); border: 2px solid #ffe082; }
+    button:hover:not(:disabled) { background: var(--green-hover); }
+    button:disabled { background: rgba(255,245,230,0.07); color: #7d7063; cursor: not-allowed; }
+    button.secondary { background: rgba(255, 240, 220, 0.12); border-color: rgba(232, 185, 110, 0.2); }
+    button.secondary:hover:not(:disabled) { background: rgba(255, 240, 220, 0.2); }
+    button.shop-btn { background: var(--red); border-color: var(--gold); }
+    button.shop-btn:hover:not(:disabled) { background: var(--red-hover); }
+    button.zap { background: #b88214; }
+    button.zap:hover:not(:disabled) { background: #d4981e; }
+    button.danger { background: var(--red); }
+    button.danger:hover:not(:disabled) { background: var(--red-hover); }
+    button.finale-btn { width: 100%; padding: 0.9rem; font-size: 0.98rem; font-weight: 800; background: linear-gradient(90deg, #a62b22, #cf8e1b); border: 2px solid #ffe082; }
     button.finale-btn:disabled { color: rgba(255, 255, 255, 0.85); opacity: 0.65; }
     .hidden { display: none !important; }
 
@@ -271,23 +302,23 @@
     /* STORY TOAST & MODALS */
     .story-toast {
       position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%);
-      max-width: 460px; width: 92vw; background: rgba(22, 31, 46, 0.96);
+      max-width: 460px; width: 92vw; background: rgba(30, 22, 17, 0.97);
       border: 2px solid var(--gold); border-radius: 10px; padding: 0.85rem 1rem; z-index: 900;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
     }
-    .story-toast.pos { border-color: #3fb950; }
-    .story-toast.neg { border-color: #f85149; }
+    .story-toast.pos { border-color: #52b778; }
+    .story-toast.neg { border-color: #e05246; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.9); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 7, 5, 0.88); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
     .modal {
       background: var(--panel-solid); border: 2px solid var(--gold); border-radius: 12px;
       max-width: 620px; width: 100%; max-height: 92dvh; overflow-y: auto; padding: 1.25rem;
-      box-shadow: 0 0 40px rgba(240, 180, 41, 0.25);
+      box-shadow: 0 0 40px rgba(232, 170, 58, 0.22);
     }
-    .phase-pill { display: inline-block; background: #b62324; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 99px; margin-bottom: 0.5rem; }
+    .phase-pill { display: inline-block; background: var(--red); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 99px; margin-bottom: 0.5rem; }
     .circuit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0.9rem 0; }
-    .circuit-card { background: #0d1117; border: 2px solid var(--border); border-radius: 8px; padding: 0.65rem; text-align: center; }
-    .circuit-card.spiking { border-color: var(--red); background: #2b1215; animation: pulseRed 0.4s infinite alternate; }
+    .circuit-card { background: #14100d; border: 2px solid var(--border); border-radius: 8px; padding: 0.65rem; text-align: center; }
+    .circuit-card.spiking { border-color: #ff6b60; background: #361411; animation: pulseRed 0.4s infinite alternate; }
 
     /* MOBILE RESPONSIVE OVERRIDES */
     @media (max-width: 768px) {
@@ -301,12 +332,12 @@
       .hud-right button { padding: 0.42rem 0.5rem; font-size: 0.76rem; }
 
       #scene-garage { padding: 0.55rem; gap: 0.5rem; }
-      .pile-container { max-height: 30vh; min-height: 140px; }
+      .pile-container { max-height: 32vh; min-height: 150px; }
       .workbench-surface { transform: none; padding: 1rem 0.6rem; min-height: 92px; }
       .garage-footer { padding: 0.5rem 0.7rem; font-size: 0.76rem; }
 
       #scene-yard { justify-content: space-between; padding: 0.5rem; gap: 0.5rem; }
-      .yard-svg-wrap { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+      .yard-svg-wrap { flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
       .yard-rivalry-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; padding: 0.5rem 0.7rem; }
       .yard-controls-overlay { position: static; width: 100%; max-width: none; flex-shrink: 0; max-height: 34vh; padding: 0.6rem 0.75rem; }
 
@@ -358,7 +389,7 @@
     <button id="toggle-help-btn" class="secondary" title="How to Play">?</button>
     <button id="toggle-admin-btn" class="secondary" title="Admin Tools">🛠️</button>
     <button id="toggle-log-btn" class="secondary">📜 <span id="log-count">0</span></button>
-    <button id="toggle-drawer-btn" style="background:#1f6feb;">🛒 Shop</button>
+    <button id="toggle-drawer-btn" class="shop-btn">🛒 Shop</button>
     <button id="mute-btn" class="secondary">🔊</button>
     <button id="reset-btn" class="danger">↺</button>
   </div>
@@ -379,150 +410,10 @@
     <span style="text-decoration:underline; font-size:0.75rem; white-space:nowrap;">Fix →</span>
   </div>
 
-  <!-- SCENE 1: GARAGE (UPGRADED GARAGE INTERIOR + TANGLED LIGHT PILE) -->
+  <!-- SCENE 1: GARAGE (NEW ILLUSTRATED GARAGE ARTWORK) -->
   <section id="scene-garage" class="scene-view">
     <div class="pile-container" id="pile-click-area" title="Tap to grab a strand from the tangled mess!">
-      <svg viewBox="0 0 900 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; display:block;">
-        <defs>
-          <radialGradient id="shopLightCone" cx="50%" cy="6%" r="65%">
-            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.24" />
-            <stop offset="100%" stop-color="#0f141e" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-
-        <!-- Garage Drywall Back Wall -->
-        <rect x="0" y="0" width="900" height="215" fill="#1e2532" />
-        <!-- Concrete Garage Floor -->
-        <rect x="0" y="215" width="900" height="65" fill="#2c3340" />
-        <line x1="0" y1="215" x2="900" y2="215" stroke="#111620" stroke-width="3" />
-        <line x1="300" y1="215" x2="220" y2="280" stroke="#1f2633" stroke-width="2" />
-        <line x1="600" y1="215" x2="680" y2="280" stroke="#1f2633" stroke-width="2" />
-
-        <!-- SECTIONAL ROLL-UP GARAGE DOOR (CENTER) -->
-        <g>
-          <rect x="200" y="26" width="500" height="189" fill="#323b4a" stroke="#121721" stroke-width="4" />
-          <!-- Horizontal Door Panels -->
-          <line x1="200" y1="73" x2="700" y2="73" stroke="#1b222e" stroke-width="2.5" />
-          <line x1="200" y1="120" x2="700" y2="120" stroke="#1b222e" stroke-width="2.5" />
-          <line x1="200" y1="167" x2="700" y2="167" stroke="#1b222e" stroke-width="2.5" />
-          <!-- Top Frosted Garage Door Windows -->
-          <g fill="#64748b" opacity="0.45" stroke="#1b222e" stroke-width="2">
-            <rect x="225" y="38" width="95" height="24" rx="2" />
-            <rect x="342" y="38" width="95" height="24" rx="2" />
-            <rect x="462" y="38" width="95" height="24" rx="2" />
-            <rect x="580" y="38" width="95" height="24" rx="2" />
-          </g>
-          <!-- Recessed Panel Details & Handle -->
-          <rect x="435" y="138" width="30" height="6" rx="2" fill="#94a3b8" />
-        </g>
-
-        <!-- LEFT WALL: TOOL PEGBOARD -->
-        <g>
-          <rect x="24" y="42" width="146" height="104" rx="4" fill="#3d3024" stroke="#241b13" stroke-width="3" />
-          <!-- Pegboard Holes Pattern -->
-          <g fill="#1c140e" opacity="0.7">
-            <circle cx="42" cy="60" r="2" /><circle cx="62" cy="60" r="2" /><circle cx="82" cy="60" r="2" /><circle cx="102" cy="60" r="2" /><circle cx="122" cy="60" r="2" /><circle cx="142" cy="60" r="2" />
-            <circle cx="42" cy="84" r="2" /><circle cx="62" cy="84" r="2" /><circle cx="82" cy="84" r="2" /><circle cx="102" cy="84" r="2" /><circle cx="122" cy="84" r="2" /><circle cx="142" cy="84" r="2" />
-            <circle cx="42" cy="108" r="2" /><circle cx="62" cy="108" r="2" /><circle cx="82" cy="108" r="2" /><circle cx="102" cy="108" r="2" /><circle cx="122" cy="108" r="2" /><circle cx="142" cy="108" r="2" />
-          </g>
-          <!-- Hanging Hammer & Wrench -->
-          <rect x="52" y="64" width="6" height="44" rx="2" fill="#b45309" />
-          <rect x="42" y="60" width="26" height="9" rx="2" fill="#94a3b8" />
-          <rect x="92" y="68" width="7" height="38" rx="2" fill="#cbd5e1" />
-          <circle cx="95.5" cy="66" r="7" fill="none" stroke="#cbd5e1" stroke-width="3" />
-          <rect x="130" y="66" width="5" height="36" fill="#dc2626" />
-          <rect x="131" y="102" width="3" height="18" fill="#cbd5e1" />
-        </g>
-
-        <!-- RIGHT WALL: METAL GARAGE SHELVING -->
-        <g>
-          <rect x="728" y="38" width="144" height="177" fill="none" stroke="#475569" stroke-width="4" />
-          <line x1="728" y1="96" x2="872" y2="96" stroke="#475569" stroke-width="4" />
-          <line x1="728" y1="154" x2="872" y2="154" stroke="#475569" stroke-width="4" />
-          <!-- Red Gas Can on Top Shelf -->
-          <rect x="744" y="54" width="34" height="40" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="2" />
-          <line x1="774" y1="54" x2="786" y2="44" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
-          <!-- Paint Cans -->
-          <rect x="802" y="62" width="26" height="32" fill="#94a3b8" stroke="#64748b" stroke-width="1.5" />
-          <rect x="834" y="66" width="24" height="28" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
-          <!-- Labeled Holiday Tote on Middle Shelf -->
-          <rect x="742" y="110" width="116" height="42" rx="4" fill="#166534" stroke="#14532d" stroke-width="2" />
-          <rect x="738" y="106" width="124" height="8" rx="2" fill="#dc2626" />
-          <rect x="772" y="122" width="56" height="16" rx="2" fill="#f8fafc" />
-          <text x="800" y="134" fill="#111" font-size="10" font-weight="900" text-anchor="middle">XMAS</text>
-        </g>
-
-        <!-- OVERHEAD FLUORESCENT SHOP LIGHT -->
-        <rect x="360" y="0" width="180" height="10" rx="2" fill="#475569" />
-        <rect x="368" y="8" width="164" height="5" rx="2" fill="#fef9c3" />
-        <rect x="0" y="0" width="900" height="280" fill="url(#shopLightCone)" pointer-events="none" />
-
-        <!-- OVERFLOWING HOLIDAY TOTES ON FLOOR -->
-        <g>
-          <rect x="140" y="176" width="120" height="62" rx="4" fill="#991b1b" stroke="#7f1d1d" stroke-width="2.5" />
-          <rect x="134" y="170" width="132" height="10" rx="2" fill="#15803d" />
-          <rect x="172" y="196" width="56" height="18" rx="2" fill="#f8fafc" />
-          <text x="200" y="209" fill="#111" font-size="10" font-weight="900" text-anchor="middle">LIGHTS</text>
-
-          <rect x="635" y="182" width="118" height="56" rx="4" fill="#14532d" stroke="#052e16" stroke-width="2.5" />
-          <rect x="630" y="176" width="128" height="10" rx="2" fill="#b91c1c" />
-        </g>
-
-        <!-- HUGE CHAOTIC TANGLED PILE OF CHRISTMAS LIGHTS (WIRE NEST — NOT A SMOOTH DOME!) -->
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Back dark wire mass -->
-          <path d="M 190 236 C 210 155, 290 120, 355 135 C 405 90, 495 85, 545 125 C 610 115, 670 165, 705 236" stroke="#0f2918" stroke-width="22" />
-          <path d="M 225 236 C 260 140, 340 165, 420 105 C 480 145, 565 110, 650 236" stroke="#133320" stroke-width="16" />
-
-          <!-- Tangled Green Wire Loops -->
-          <path d="M 175 215 C 210 140, 260 190, 310 120 C 360 175, 420 85, 480 145 C 540 95, 600 175, 665 135 C 690 175, 710 215, 685 236" stroke="#1e5232" stroke-width="5.5" />
-          <path d="M 205 235 C 250 170, 295 105, 365 160 C 430 105, 495 190, 565 115 C 615 165, 655 150, 715 225" stroke="#286b42" stroke-width="4.5" />
-          <path d="M 235 190 C 280 125, 345 205, 415 125 C 475 185, 545 100, 610 185 C 640 215, 675 185, 695 230" stroke="#154026" stroke-width="5" />
-          <path d="M 270 235 C 315 150, 385 170, 445 100 C 505 165, 575 140, 635 225" stroke="#368555" stroke-width="3.5" />
-          <path d="M 195 180 C 240 210, 300 145, 355 195 C 415 145, 470 215, 535 150 C 595 205, 645 165, 680 215" stroke="#225e39" stroke-width="4" />
-
-          <!-- Tangled Orange Extension Cord & Black Plugs -->
-          <path d="M 290 225 C 340 160, 420 195, 485 130 C 540 175, 595 155, 645 220" stroke="#ea580c" stroke-width="4.5" />
-          <rect x="282" y="218" width="14" height="10" rx="2" fill="#111" stroke="#475569" stroke-width="1" />
-          <rect x="640" y="214" width="14" height="10" rx="2" fill="#111" stroke="#475569" stroke-width="1" />
-        </g>
-
-        <!-- PEEKING BURIED DECORATIONS WEDGED IN THE LIGHTS -->
-        <g transform="translate(278, 138) rotate(-16)">
-          <circle cx="0" cy="0" r="15" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
-          <polygon points="3,-2 17,2 3,4" fill="#f97316" />
-          <circle cx="-4" cy="-4" r="1.8" fill="#111" /><circle cx="3" cy="-5" r="1.8" fill="#111" />
-          <rect x="-12" y="-19" width="24" height="5" fill="#111" /><rect x="-8" y="-29" width="16" height="11" fill="#111" />
-        </g>
-        <g transform="translate(545, 118) rotate(13)">
-          <rect x="0" y="0" width="64" height="42" fill="#85582d" stroke="#b07a43" stroke-width="2" rx="3" />
-          <line x1="0" y1="11" x2="64" y2="11" stroke="#5c3b1c" stroke-width="1.8" />
-          <line x1="0" y1="31" x2="64" y2="31" stroke="#5c3b1c" stroke-width="1.8" />
-          <text x="32" y="25" fill="#fde68a" font-size="10" font-weight="900" text-anchor="middle">FRAGILE</text>
-        </g>
-        <path d="M 412 126 L 412 96 C 412 84, 430 84, 430 96" fill="none" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round" />
-        <path d="M 412 126 L 412 96 C 412 84, 430 84, 430 96" fill="none" stroke="#fff" stroke-width="6.5" stroke-dasharray="5 5" stroke-linecap="round" />
-
-        <!-- OVERLAPPING TOP WIRE STRAND + BULBS WITH SOCKETS -->
-        <path d="M 220 218 C 295 168, 375 188, 455 148 C 535 188, 605 162, 670 218" fill="none" stroke="#2d7a4d" stroke-width="3.5" />
-        <g>
-          <!-- Socketed Christmas Bulbs tangled throughout -->
-          <g transform="translate(230,185) rotate(-25)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#ef4444" /></g>
-          <g transform="translate(268,162) rotate(18)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#facc15" /></g>
-          <g transform="translate(312,136) rotate(-12)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#3b82f6" /></g>
-          <g transform="translate(348,174) rotate(32)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#22c55e" /></g>
-          <g transform="translate(385,126) rotate(-20)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#ef4444" /></g>
-          <g transform="translate(442,110) rotate(15)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#facc15" /></g>
-          <g transform="translate(476,154) rotate(-35)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#3b82f6" /></g>
-          <g transform="translate(515,124) rotate(22)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#22c55e" /></g>
-          <g transform="translate(555,172) rotate(-18)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#ec4899" /></g>
-          <g transform="translate(610,164) rotate(28)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#ef4444" /></g>
-          <g transform="translate(658,195) rotate(-15)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#facc15" /></g>
-          <g transform="translate(392,188) rotate(12)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#3b82f6" /></g>
-          <g transform="translate(492,196) rotate(-22)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#22c55e" /></g>
-          <g transform="translate(310,202) rotate(25)"><rect x="-3" y="-7" width="6" height="5" fill="#14532d" /><ellipse cx="0" cy="2" rx="4.5" ry="6.5" fill="#facc15" /></g>
-        </g>
-      </svg>
+      <img src="garage-bg.jpg" alt="Clark's Garage Tangled Light Pile" class="garage-bg-img" />
 
       <div class="pile-overlay">
         <span><strong>Next Deco:</strong> <span id="next-deco-label" style="color:var(--gold);">Fra-Gee-Lay Leg Lamp (0/5)</span></span>
@@ -543,7 +434,7 @@
         <div id="tangle-box" class="tangle-box hidden">
           <button id="detangle-btn" class="tangle-btn">🧶 Untangle Knot (0 / 5)</button>
           <div class="bar-track" style="height:8px; margin-top:0.5rem;">
-            <div class="bar-fill" id="detangle-bar" style="background:#56d364;"></div>
+            <div class="bar-fill" id="detangle-bar" style="background:#52b778;"></div>
           </div>
         </div>
       </div>
@@ -555,9 +446,9 @@
         Batch: <strong id="batch-size-label" style="color:var(--gold);">1x</strong> |
         Untangle: <strong id="tangle-clicks-label" style="color:#fff;">5</strong> |
         Test: <strong id="bulbs-per-click-label" style="color:#fff;">1</strong>/tap |
-        Dead: <strong id="dead-left" style="color:var(--red);">0</strong>
+        Dead: <strong id="dead-left" style="color:#ff6b60;">0</strong>
       </div>
-      <button id="zap-btn" class="zap hidden">⚡ LightKeeper Zap</button>
+      <button id="zap-btn" class="zap hidden">⚡ LightFixer Zap</button>
     </div>
   </section>
 
@@ -568,8 +459,8 @@
       <svg id="house-svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#04070f" />
-            <stop offset="100%" stop-color="#0d192e" />
+            <stop offset="0%" stop-color="#050811" />
+            <stop offset="100%" stop-color="#111d33" />
           </linearGradient>
           <filter id="bulb-glow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="2.0" result="blur" />
@@ -725,11 +616,11 @@
 
     <div class="yard-rivalry-overlay">
       <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
-        <span style="color:#58a6ff;">You: <span id="your-lumens">0</span> lm</span>
-        <span style="color:#f85149;"><span id="rival-label">Gary</span>: <span id="gary-lumens">5,000</span> lm</span>
+        <span style="color:#7ab3cf;">You: <span id="your-lumens">0</span> lm</span>
+        <span style="color:#ff6b60;"><span id="rival-label">Gary</span>: <span id="gary-lumens">5,000</span> lm</span>
       </div>
       <div class="bar-track" style="height:9px;">
-        <div class="bar-fill" id="rivalry-bar" style="background:linear-gradient(90deg,#2ea043,#58a6ff);"></div>
+        <div class="bar-fill" id="rivalry-bar" style="background:linear-gradient(90deg,#2d6a43,#e8aa3a);"></div>
       </div>
       <div style="font-size:0.72rem; color:var(--muted);" id="gary-status">Gary is at 5,000 lm already. You're way behind!</div>
     </div>
@@ -743,7 +634,7 @@
         +$<span id="strand-inc-label">0.015</span>/s &amp; <span id="amps-per-strand">3.0</span>A per strand
       </div>
       <div class="bar-track" style="height:8px; margin-bottom:0.25rem;">
-        <div class="bar-fill" id="hang-progress" style="background:linear-gradient(90deg,#2ea043,#58a6ff);"></div>
+        <div class="bar-fill" id="hang-progress" style="background:linear-gradient(90deg,#2d6a43,#e8aa3a);"></div>
       </div>
       <div id="deco-queue-area"></div>
     </div>
@@ -770,11 +661,11 @@
           Panel Thermal Load: <strong id="thermal-pct">0%</strong> (Trips at 100%)
         </div>
         <div class="bar-track">
-          <div class="bar-fill" id="thermal-bar" style="background:linear-gradient(90deg,#f0b429,#f85149);"></div>
+          <div class="bar-fill" id="thermal-bar" style="background:linear-gradient(90deg,#e8aa3a,#d93829);"></div>
         </div>
       </div>
 
-      <div style="background:rgba(0,0,0,0.35); border:1px solid var(--gold); border-radius:8px; padding:1rem;">
+      <div style="background:rgba(0,0,0,0.35); border:1.5px solid var(--gold); border-radius:8px; padding:1rem;">
         <h3 style="margin:0 0 0.35rem; font-size:0.96rem; color:var(--gold);">📺 Act 4: 30-Second Auxiliary Nuclear Finale</h3>
         <p style="color:var(--muted); font-size:0.82rem; margin:0 0 0.8rem;">
           Reach <strong>500,000 Lumens</strong> to beat Gary and unlock <strong>Act 5: The Whole Block</strong> and <strong>Act 6: Aerial Clarksville</strong>!
@@ -788,7 +679,7 @@
 <!-- UPGRADES DRAWER -->
 <aside id="upgrade-drawer" class="side-drawer">
   <div class="drawer-header">
-    <strong style="font-size:1rem;">🛒 Upgrades</strong>
+    <strong style="font-size:1rem; color:var(--gold);">🛒 Upgrades</strong>
     <button id="close-drawer-btn" class="secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Hide ✕</button>
   </div>
   <div class="tabs">
@@ -803,7 +694,7 @@
 <!-- EVENT LOG DRAWER -->
 <aside id="log-drawer" class="side-drawer collapsed">
   <div class="drawer-header">
-    <strong style="font-size:1rem;">📜 Event Log</strong>
+    <strong style="font-size:1rem; color:var(--gold);">📜 Event Log</strong>
     <button id="close-log-btn" class="secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;">Hide ✕</button>
   </div>
   <div id="event-log-list">
@@ -818,7 +709,7 @@
   <div class="modal" style="max-width:480px; text-align:center;">
     <div id="wt-icon" style="font-size:2.8rem; margin-bottom:0.35rem;">🎄</div>
     <h2 id="wt-title" style="color:var(--gold); margin:0 0 0.6rem;">Welcome to Clark's Garage!</h2>
-    <p id="wt-body" style="color:#e6edf3; font-size:0.92rem; line-height:1.5; margin:0;"></p>
+    <p id="wt-body" style="color:var(--text); font-size:0.92rem; line-height:1.5; margin:0;"></p>
     <div class="wt-dots">
       <div class="wt-dot active" id="wt-dot-0"></div>
       <div class="wt-dot" id="wt-dot-1"></div>
@@ -836,7 +727,7 @@
   <div class="modal" style="max-width:540px; text-align:center;">
     <div id="ann-icon" style="font-size:2.8rem; margin-bottom:0.4rem;">🏘️</div>
     <h2 id="ann-title" style="color:var(--gold); margin:0 0 0.7rem;">THE NEIGHBORHOOD RALLIES!</h2>
-    <p id="ann-body" style="color:#e6edf3; font-size:0.92rem; line-height:1.5; margin:0 0 1.2rem;"></p>
+    <p id="ann-body" style="color:var(--text); font-size:0.92rem; line-height:1.5; margin:0 0 1.2rem;"></p>
     <button onclick="document.getElementById('announcement-modal').classList.add('hidden')" style="padding:0.75rem 1.8rem; font-size:0.95rem;">
       Let's Light It Up! 🎄
     </button>
@@ -866,7 +757,7 @@
     <strong id="toast-title" style="color:var(--gold); font-size:0.9rem;">🎄 Neighborhood Update</strong>
     <button onclick="dismissToast()" class="secondary" style="padding:0.15rem 0.5rem; font-size:0.75rem;">✕</button>
   </div>
-  <div id="toast-body" style="font-size:0.82rem; line-height:1.4; color:#e6edf3;"></div>
+  <div id="toast-body" style="font-size:0.82rem; line-height:1.4; color:var(--text);"></div>
 </div>
 
 <!-- ACT 4 FINALE MODAL -->
@@ -888,7 +779,7 @@
       <span id="grid-load-text" style="color:var(--gold);">25%</span>
     </div>
     <div class="bar-track" style="height:16px;">
-      <div class="bar-fill" id="grid-load-bar" style="background:linear-gradient(90deg,#2ea043,#f0b429,#f85149); width:25%;"></div>
+      <div class="bar-fill" id="grid-load-bar" style="background:linear-gradient(90deg,#2d6a43,#e8aa3a,#d93829); width:25%;"></div>
     </div>
 
     <div class="circuit-grid" id="finale-circuits">
@@ -1001,22 +892,22 @@ function closeWalkthrough() {
 }
 
 const RANDOM_EVENTS = [
-  { type: "pos", label: "🧝 Buddy's Syrup Rush (2x Auto Speed)", title: "🧝 Elf: Maple Syrup Overdrive!", body: "Buddy the Elf chugged a bottle of maple syrup in your garage! All auto-testing & auto-hanging is 2x faster for 20 seconds!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
-  { type: "pos", label: "🏢 Nakatomi Vents (+25% Income)", title: "🏢 Die Hard: Yippee-Ki-Yay!", body: "You crawled through the attic vents and found heavy-duty fuses! Panel thermal load cleared & +25% Curb Appeal for 25s!", duration: 25, incomeMult: 1.25, speedMult: 1.0, onStart: () => { state.thermalLoad = 0; } },
-  { type: "pos", label: "🦌 Rudolph Fog Bonus (+50% Income)", title: "🦌 Rudolph: Foggy Night Tonight!", body: "Thick fog rolled into the cul-de-sac and your glowing red bulbs are guiding traffic! +50% Curb Appeal income for 25 seconds!", duration: 25, incomeMult: 1.50, speedMult: 1.0 },
-  { type: "pos", label: "⛄ Frosty Crowd (+40% Income)", title: "⛄ Frosty Came to Life!", body: "Frosty started dancing on your front lawn and drew a huge crowd of carolers! +40% Curb Appeal income for 20 seconds!", duration: 20, incomeMult: 1.40, speedMult: 1.0 },
-  { type: "pos", label: "🎃 Sandy Claws (+45% Income)", title: "🎃 Nightmare Before Christmas!", body: "Jack Skellington swooped over in a skeletal sleigh! Spooky-festive tourists flooded the street: +45% Curb Appeal for 22 seconds!", duration: 22, incomeMult: 1.45, speedMult: 1.0 },
+  { type: "pos", label: "🧝 Syrup Rush (2x Auto Speed)", title: "🧝 Maple Syrup Overdrive!", body: "A hyperactive elf chugged a bottle of maple syrup in your garage! All auto-testing & auto-hanging is 2x faster for 20 seconds!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
+  { type: "pos", label: "🏢 Attic Air Vents (+25% Income)", title: "🏢 Yippee-Ki-Yay!", body: "You crawled through the attic vents and found heavy-duty fuses! Panel thermal load cleared & +25% Curb Appeal for 25s!", duration: 25, incomeMult: 1.25, speedMult: 1.0, onStart: () => { state.thermalLoad = 0; } },
+  { type: "pos", label: "🦌 Red-Nose Fog Bonus (+50% Income)", title: "🦌 Foggy Night Tonight!", body: "Thick fog rolled into the cul-de-sac and your glowing red bulbs are guiding traffic! +50% Curb Appeal income for 25 seconds!", duration: 25, incomeMult: 1.50, speedMult: 1.0 },
+  { type: "pos", label: "⛄ Dancing Snowman (+40% Income)", title: "⛄ The Snowman Came to Life!", body: "Your lawn snowman started dancing and drew a huge crowd of carolers! +40% Curb Appeal income for 20 seconds!", duration: 20, incomeMult: 1.40, speedMult: 1.0 },
+  { type: "pos", label: "🎃 Spooky Sleigh (+45% Income)", title: "🎃 Pumpkin King Flyover!", body: "A skeletal sleigh swooped overhead! Spooky-festive tourists flooded the street: +45% Curb Appeal for 22 seconds!", duration: 22, incomeMult: 1.45, speedMult: 1.0 },
   { type: "pos", label: "👻 Ghost of Present (+50% Income)", title: "👻 A Christmas Carol!", body: "\"Come in, and know me better, man!\" The Ghost of Christmas Present blessed your block with generosity: +50% income for 20s & a cash tip!", duration: 20, incomeMult: 1.50, speedMult: 1.0, onStart: () => { const tip = Math.max(5, getTotalIncome() * 15); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
-  { type: "pos", label: "🥁 Little Drummer Boy (2x Speed)", title: "🥁 Pa-Rum-Pum-Pum-Pum!", body: "A rhythmic drumbeat echoed down the street and got your whole crew in sync! 2x auto-checking & auto-hanging speed for 20s!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
-  { type: "pos", label: "🏡 The Holiday Tip", title: "🏡 The Holiday: Cottage Swap!", body: "A charming British film composer swapped houses down the street and adores your display! He dropped a generous tip!", duration: 0, onStart: () => { const tip = Math.max(1.50, getTotalIncome() * 18); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
-  { type: "pos", label: "🚂 Polar Express Tip", title: "🚂 Polar Express: All Aboard!", body: "A massive steam train rattled past the cul-de-sac and passengers tossed hot cocoa money onto your lawn!", duration: 0, onStart: () => { const tip = Math.max(2.00, getTotalIncome() * 22); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
-  { type: "neg", label: "🦎 Gremlins in Panel (-20% Income)", title: "🦎 Gremlins: Fed After Midnight!", body: "Gizmo warned you! A Gremlin chewed through a junction box: +20% panel thermal load & -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(92, state.thermalLoad + 20); } },
-  { type: "neg", label: "🚰 Wet Bandits (-25% Income)", title: "🚰 Home Alone: The Wet Bandits Strike!", body: "Harry & Marv left your outdoor faucet running! A frozen extension cord cuts Curb Appeal income by 25% for 20 seconds.", duration: 20, incomeMult: 0.75, speedMult: 1.0 },
-  { type: "neg", label: "🌲 Charlie Brown Tree (-20% Income)", title: "🌲 A Charlie Brown Christmas!", body: "One heavy ornament made your yard pine droop sideways. Kinda charming, but Curb Appeal dips 20% for 15 seconds.", duration: 15, incomeMult: 0.80, speedMult: 1.0 },
-  { type: "neg", label: "🐭 Mouse King (-15% Income)", title: "🐭 The Nutcracker: Mouse King Attack!", body: "The Mouse King nibbled a garage power strip! Panel thermal load bumped +15% and income dips 15% for 15 seconds.", duration: 15, incomeMult: 0.85, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(90, state.thermalLoad + 15); } },
-  { type: "neg", label: "👅 Triple-Dog-Dare (-20% Income)", title: "👅 A Christmas Story: Stuck Tongue!", body: "A neighborhood kid got his tongue stuck to your light pole! Paramedics blocked the cul-de-sac: -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0 },
-  { type: "neg", label: "💚 Grinch Sighting (-25% Income)", title: "💚 How the Grinch Stole a Bulb!", body: "A suspiciously green guy in a Santa suit tried to unplug your bushes! Chasing him off costs 25% Curb Appeal for 15 seconds.", duration: 15, incomeMult: 0.75, speedMult: 1.0 },
-  { type: "neg", label: "🐿️ Squirrel in the Tree (-25% Speed)", title: "🐿️ Christmas Vacation: Squirrel!", body: "A squirrel jumped out of the garage pile! Everyone scattered — auto-testing & auto-hanging slowed by 25% for 15 seconds.", duration: 15, incomeMult: 1.0, speedMult: 0.75 }
+  { type: "pos", label: "🥁 Drummer Boy (2x Speed)", title: "🥁 Pa-Rum-Pum-Pum-Pum!", body: "A rhythmic drumbeat echoed down the street and got your whole crew in sync! 2x auto-checking & auto-hanging speed for 20s!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
+  { type: "pos", label: "🏡 Cottage Swap Tip", title: "🏡 Holiday Cottage Swap!", body: "A charming British film composer swapped houses down the street and adores your display! He dropped a generous tip!", duration: 0, onStart: () => { const tip = Math.max(1.50, getTotalIncome() * 18); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
+  { type: "pos", label: "🚂 Midnight Express Tip", title: "🚂 Midnight Express: All Aboard!", body: "A massive steam train rattled past the cul-de-sac and passengers tossed hot cocoa money onto your lawn!", duration: 0, onStart: () => { const tip = Math.max(2.00, getTotalIncome() * 22); state.cash += tip; return ` (+$${tip.toFixed(2)}!)`; } },
+  { type: "neg", label: "🦎 Midnight Critters (-20% Income)", title: "🦎 Fed After Midnight!", body: "A mischievous critter chewed through a junction box: +20% panel thermal load & -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(92, state.thermalLoad + 20); } },
+  { type: "neg", label: "🚰 Damp Bandits (-25% Income)", title: "🚰 The Damp Bandits Strike!", body: "Two clumsy burglars left your outdoor faucet running! A frozen extension cord cuts Curb Appeal income by 25% for 20 seconds.", duration: 20, incomeMult: 0.75, speedMult: 1.0 },
+  { type: "neg", label: "🌲 Droopy Pine (-20% Income)", title: "🌲 One Heavy Ornament!", body: "One heavy red ornament made your yard pine droop sideways. Kinda charming, but Curb Appeal dips 20% for 15 seconds.", duration: 15, incomeMult: 0.80, speedMult: 1.0 },
+  { type: "neg", label: "🐭 Mouse King (-15% Income)", title: "🐭 Mouse King Attack!", body: "The Mouse King nibbled a garage power strip! Panel thermal load bumped +15% and income dips 15% for 15 seconds.", duration: 15, incomeMult: 0.85, speedMult: 1.0, onStart: () => { state.thermalLoad = Math.min(90, state.thermalLoad + 15); } },
+  { type: "neg", label: "👅 Triple-Dog-Dare (-20% Income)", title: "👅 Stuck to the Light Pole!", body: "A neighborhood kid got his tongue stuck to your light pole! Paramedics blocked the cul-de-sac: -20% Curb Appeal for 18 seconds.", duration: 18, incomeMult: 0.80, speedMult: 1.0 },
+  { type: "neg", label: "💚 Mean Green Guy (-25% Income)", title: "💚 Mean Green Bulb Thief!", body: "A suspiciously green guy in a Santa suit tried to unplug your bushes! Chasing him off costs 25% Curb Appeal for 15 seconds.", duration: 15, incomeMult: 0.75, speedMult: 1.0 },
+  { type: "neg", label: "🐿️ Squirrel in the Tree (-25% Speed)", title: "🐿️ Squirrel!", body: "A squirrel jumped out of the garage pile! Everyone scattered — auto-testing & auto-hanging slowed by 25% for 15 seconds.", duration: 15, incomeMult: 1.0, speedMult: 0.75 }
 ];
 
 // ==========================================
@@ -1113,12 +1004,12 @@ const UPGRADES = [
   { id: "untangleSpeed", tab: "checking", name: "Grip Gloves (Faster Untangle)", desc: "Cuts manual knot untangle taps (5 → 4 → 3 → 2 → 1).", baseCost: 2.00, costScale: 2.6, max: 4 },
   { id: "longerStrands", tab: "checking", name: "Imported Italian Strands (+5)", desc: "10→15→20→25 bulbs. +20% strand income & Lumens/lv.", baseCost: 22.00, costScale: 3.4, max: 3 },
   { id: "detangleCrew", tab: "checking", name: "Untangle Buddy (Auto-Pull & Untangle)", desc: "Automatically grabs strands from the pile and untangles knots.", baseCost: 25.00, costScale: 2.4, max: 8 },
-  { id: "kids", tab: "checking", name: "Bribe Kids w/ Turbo-Man", desc: "Auto-tests bulbs on untangled strands.", baseCost: 32.00, costScale: 2.2, max: 12 },
+  { id: "kids", tab: "checking", name: "Bribe Kids w/ Turbo Dude", desc: "Auto-tests bulbs on untangled strands.", baseCost: 32.00, costScale: 2.2, max: 12 },
   { id: "voltagePen", tab: "checking", name: "Voltage Pen (Hover/Drag Detect)", desc: "Lv 1 ($35): Hover or drag finger across bulbs to reveal dead ones. Lv 2 ($175): Auto-scan!", baseCost: 35.00, costScale: 5.0, max: 2 },
   { id: "multiStrandBench", tab: "checking", name: "Multi-Strand Workbench (2x → 3x)", desc: "Lv 1: Pull, untangle & finish 2 strands at once! Lv 2: 3 strands at once!", baseCost: 90.00, costScale: 5.0, max: 2 },
-  { id: "lightKeeper", tab: "checking", name: "LightKeeper Pro", desc: "Zap button fixes a full untangled batch instantly (15s cooldown).", baseCost: 165.00, costScale: 1, max: 1 },
-  { id: "lkCooldown", tab: "checking", name: "LightKeeper Capacitor", desc: "Reduces LightKeeper Zap cooldown by 2.0s per level.", baseCost: 110.00, costScale: 2.4, max: 5, requires: "lightKeeper" },
-  { id: "kidsLightKeeper", tab: "checking", name: "Train Kids on LightKeeper", desc: "Kids automatically fire the LightKeeper Zap whenever it's off cooldown!", baseCost: 260.00, costScale: 1, max: 1, requires: "lightKeeper" },
+  { id: "lightKeeper", tab: "checking", name: "LightFixer Pro", desc: "Zap button fixes a full untangled batch instantly (15s cooldown).", baseCost: 165.00, costScale: 1, max: 1 },
+  { id: "lkCooldown", tab: "checking", name: "LightFixer Capacitor", desc: "Reduces LightFixer Zap cooldown by 2.0s per level.", baseCost: 110.00, costScale: 2.4, max: 5, requires: "lightKeeper" },
+  { id: "kidsLightKeeper", tab: "checking", name: "Train Kids on LightFixer", desc: "Kids automatically fire the LightFixer Zap whenever it's off cooldown!", baseCost: 260.00, costScale: 1, max: 1, requires: "lightKeeper" },
   { id: "elfWorkshop", tab: "checking", name: "🧝 North Pole Testing Elves", desc: "Auto-finishes 2–4 ready strands every 2.8s (faster per lv).", baseCost: 340.00, costScale: 2.5, max: 8, requires: "kids", reqLevel: 3 },
   { id: "hoaSweatshop", tab: "checking", name: "🏘️ HOA Volunteer Testing Tent", desc: "Act 5+ Block Upgrade: Produces 12 ready strands every 2.0s!", baseCost: 180000, costScale: 2.8, max: 6, reqAct: 5 },
 
@@ -1491,7 +1382,7 @@ function renderFinaleUI() {
     const card = document.getElementById(`circ-${i}`), stat = document.getElementById(`circ-stat-${i}`);
     card.classList.toggle("spiking", circuits[i]);
     stat.textContent = circuits[i] ? "⚡ VOLTAGE SPIKE!" : "Stable";
-    stat.style.color = circuits[i] ? "#ff7b72" : "#8b949e";
+    stat.style.color = circuits[i] ? "#ff7b72" : "#b8a894";
   }
   const genBtn = document.getElementById("gen-boost-btn");
   if (!state.upgrades.generator) { genBtn.disabled = true; genBtn.textContent = "⛽ No Generator"; }
@@ -1784,9 +1675,9 @@ function renderStats() {
   const ampsDisp = document.getElementById("amps-display"), miniFill = document.getElementById("mini-amp-fill");
   miniFill.style.width = `${Math.min(100, loadPct)}%`;
 
-  if (state.breakerTripped || amps > maxAmps) { ampsDisp.className = "stat-val danger"; miniFill.style.background = "#f85149"; }
-  else if (loadPct >= 75) { ampsDisp.className = "stat-val warn"; miniFill.style.background = "#f0b429"; }
-  else { ampsDisp.className = "stat-val amps"; miniFill.style.background = "#2ea043"; }
+  if (state.breakerTripped || amps > maxAmps) { ampsDisp.className = "stat-val danger"; miniFill.style.background = "#e05246"; }
+  else if (loadPct >= 75) { ampsDisp.className = "stat-val warn"; miniFill.style.background = "#e8aa3a"; }
+  else { ampsDisp.className = "stat-val amps"; miniFill.style.background = "#2d6a43"; }
 
   const banner = document.getElementById("power-alert-banner"), bannerTxt = document.getElementById("power-alert-text");
   const panelBtn = document.getElementById("btn-scene-panel"), powerTab = document.getElementById("tab-btn-power");
