@@ -151,15 +151,20 @@
     }
 
     .garage-room { width: 100%; max-width: 980px; perspective: 800px; flex-shrink: 0; }
-    .workbench-surface {
-      background: linear-gradient(180deg, #543b27 0%, #382618 100%);
-      border: 2px solid var(--ink);
-      border-top: 5px solid #6e4e35;
-      border-bottom: 12px solid #1f140c;
-      border-radius: 8px; padding: 1.4rem 0.9rem; transform: rotateX(7deg);
-      box-shadow: 0 16px 28px rgba(0,0,0,0.65); position: relative; min-height: 106px;
-      display: flex; align-items: center; justify-content: center;
+        .workbench-surface {
+      background: linear-gradient(rgba(15, 10, 6, 0.28), rgba(15, 10, 6, 0.35)),
+                  url("workbench-bg.jpg") center / cover no-repeat;
+      border: 2.5px solid rgba(232, 170, 58, 0.35);
+      border-radius: 10px;
+      padding: 1.8rem 14%;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+      position: relative;
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+
     .wire { position: absolute; top: 50%; left: 1rem; right: 1rem; height: 5px; background: #1d4226; transform: translateY(-50%); z-index: 1; }
     .strand { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; position: relative; z-index: 2; gap: 8px; touch-action: none; }
     .batch-badge {
