@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -150,8 +150,8 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-    .garage-room { width: 100%; max-width: 980px; perspective: 800px; flex-shrink: 0; }
-        .workbench-surface {
+    .garage-room { width: 100%; max-width: 980px; flex-shrink: 0; }
+    .workbench-surface {
       background: linear-gradient(rgba(15, 10, 6, 0.28), rgba(15, 10, 6, 0.35)),
                   url("workbench-bg.jpg") center / cover no-repeat;
       border: 2.5px solid rgba(232, 170, 58, 0.35);
@@ -165,8 +165,12 @@
       justify-content: center;
     }
 
-    .wire { position: absolute; top: 50%; left: 1rem; right: 1rem; height: 5px; background: #1d4226; transform: translateY(-50%); z-index: 1; }
-    .strand { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; position: relative; z-index: 2; gap: 8px; touch-action: none; }
+    /* UPGRADED VINTAGE GLASS BULBS */
+    .wire { display: none; }
+    .strand {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      position: relative; z-index: 2; gap: 14px 10px; touch-action: none;
+    }
     .batch-badge {
       position: absolute; top: 6px; right: 10px; z-index: 4;
       background: rgba(232, 170, 58, 0.22); border: 1px solid var(--gold);
@@ -181,18 +185,51 @@
     .tangle-btn:hover { background: #2d6a43; }
 
     .bulb {
-      width: 34px; height: 44px; border-radius: 50% 50% 45% 45%;
-      background: #2d2824; border: 2px solid #5c5147; cursor: pointer; position: relative;
-      transition: transform 0.08s; display: flex; align-items: center; justify-content: center;
-      font-size: 0.7rem; color: rgba(255,245,230,0.7); user-select: none; touch-action: manipulation;
+      width: 30px; height: 42px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      background: radial-gradient(circle at 35% 32%, #5e554d 0%, #2d2621 55%, #17120e 100%);
+      border: 2px solid #0b0806;
+      box-shadow: 0 5px 8px rgba(0, 0, 0, 0.65), inset 0 -4px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer; position: relative;
+      transition: transform 0.08s, box-shadow 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800; color: rgba(255, 245, 230, 0.85);
+      user-select: none; touch-action: manipulation;
     }
-    .bulb.size-c7 { width: 38px; height: 48px; }
-    .bulb.size-c9 { width: 42px; height: 52px; font-size: 0.78rem; }
-    .bulb::before { content: ""; position: absolute; top: -7px; width: 14px; height: 8px; background: #1d4226; border-radius: 2px; }
-    .bulb:hover:not(.checked-good):not(.fixed) { transform: scale(1.1); }
-    .bulb.checked-good { background: #22442c; border-color: #52b778; color: #6ee798; cursor: default; }
-    .bulb.fixed { background: #2e5c3b; border-color: #86efac; color: #86efac; cursor: default; }
-    .bulb.dead-hint { border-color: #ff6b60; box-shadow: 0 0 12px rgba(248, 81, 73, 0.9); animation: pulseRed 0.9s infinite alternate; }
+    .bulb.size-c7 { width: 34px; height: 46px; }
+    .bulb.size-c9 { width: 38px; height: 52px; font-size: 0.8rem; }
+    .bulb::before {
+      content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 10px;
+      background: linear-gradient(90deg, #163621, #2d6a43, #163621);
+      border: 2px solid #0b0806; border-radius: 3px 3px 1px 1px;
+    }
+    .bulb::after {
+      content: ""; position: absolute; top: 7px; left: 6px;
+      width: 6px; height: 13px;
+      background: rgba(255, 255, 255, 0.32);
+      border-radius: 50%; transform: rotate(-16deg);
+      pointer-events: none;
+    }
+    .bulb:hover:not(.checked-good):not(.fixed) { transform: scale(1.14) rotate(-3deg); }
+    .bulb.checked-good {
+      background: radial-gradient(circle at 38% 35%, #86efac 0%, #2d8a4e 55%, #164e2b 100%);
+      border-color: #0b0806; color: #052e16;
+      box-shadow: 0 0 12px rgba(82, 183, 120, 0.55), 0 4px 8px rgba(0,0,0,0.6);
+      cursor: default;
+    }
+    .bulb.fixed {
+      background: radial-gradient(circle at 38% 35%, #fef08a 0%, #eab308 55%, #854d0e 100%);
+      border-color: #0b0806; color: #422006;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.8), 0 4px 8px rgba(0,0,0,0.6);
+      cursor: default;
+    }
+    .bulb.dead-hint {
+      background: radial-gradient(circle at 38% 35%, #fca5a5 0%, #dc2626 55%, #7f1d1d 100%);
+      border-color: #0b0806; color: #fff;
+      box-shadow: 0 0 14px rgba(248, 81, 73, 0.95);
+      animation: pulseRed 0.9s infinite alternate;
+    }
     @keyframes pulseRed { from { box-shadow: 0 0 4px rgba(248, 81, 73, 0.45); } to { box-shadow: 0 0 14px rgba(248, 81, 73, 1); } }
 
     .garage-footer {
@@ -202,20 +239,21 @@
     }
 
     /* SCENE 2: YARD / BLOCK / AERIAL TOWN */
-    #scene-yard { background: #070b14; position: relative; }
+    #scene-yard { background: #0d1626; position: relative; }
     .yard-svg-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .yard-svg-wrap.blackout #your-house-group,
+    .yard-svg-wrap.blackout #yard-bg-image,
+    .yard-svg-wrap.blackout #your-decos-layer,
     .yard-svg-wrap.blackout #block-expansion-group,
-    .yard-svg-wrap.blackout #aerial-lights-layer { filter: brightness(0.35) grayscale(0.5); }
-    .yard-svg-wrap.flickering #your-house-group { animation: brownoutFlicker 0.35s infinite alternate; }
-    @keyframes brownoutFlicker { 0% { filter: brightness(1); } 60% { filter: brightness(0.65); } 100% { filter: brightness(0.95); } }
+    .yard-svg-wrap.blackout #aerial-lights-layer { filter: brightness(0.42) grayscale(0.35); }
+    .yard-svg-wrap.flickering #house-lights-layer { animation: brownoutFlicker 0.35s infinite alternate; }
+    @keyframes brownoutFlicker { 0% { opacity: 1; } 60% { opacity: 0.45; } 100% { opacity: 0.95; } }
 
     svg#house-svg, svg#town-map-svg { width: 100%; height: 100%; display: block; }
     .twinkle { animation: twinkleAnim 1.5s infinite ease-in-out alternate; }
     @keyframes twinkleAnim { 0% { opacity: 0.65; } 100% { opacity: 1; } }
 
-    .spotlight-beam { transform-origin: 990px 440px; animation: sweepBeam 3.2s infinite ease-in-out alternate; }
-    .spotlight-beam-2 { transform-origin: 890px 440px; animation: sweepBeam2 2.8s infinite ease-in-out alternate; }
+    .spotlight-beam { transform-origin: 960px 510px; animation: sweepBeam 3.2s infinite ease-in-out alternate; }
+    .spotlight-beam-2 { transform-origin: 1140px 510px; animation: sweepBeam2 2.8s infinite ease-in-out alternate; }
     @keyframes sweepBeam { 0% { transform: rotate(-22deg); opacity: 0.24; } 100% { transform: rotate(22deg); opacity: 0.44; } }
     @keyframes sweepBeam2 { 0% { transform: rotate(22deg); opacity: 0.24; } 100% { transform: rotate(-22deg); opacity: 0.44; } }
 
@@ -338,7 +376,7 @@
 
       #scene-garage { padding: 0.55rem; gap: 0.5rem; }
       .pile-container { max-height: 32vh; min-height: 150px; }
-      .workbench-surface { transform: none; padding: 1rem 0.6rem; min-height: 92px; }
+      .workbench-surface { padding: 1.1rem 0.6rem; min-height: 100px; }
       .garage-footer { padding: 0.5rem 0.7rem; font-size: 0.76rem; }
 
       #scene-yard { justify-content: space-between; padding: 0.5rem; gap: 0.5rem; }
@@ -415,7 +453,7 @@
     <span style="text-decoration:underline; font-size:0.75rem; white-space:nowrap;">Fix →</span>
   </div>
 
-  <!-- SCENE 1: GARAGE (NEW ILLUSTRATED GARAGE ARTWORK) -->
+  <!-- SCENE 1: GARAGE -->
   <section id="scene-garage" class="scene-view">
     <div class="pile-container" id="pile-click-area" title="Tap to grab a strand from the tangled mess!">
       <img src="garage-bg.jpg" alt="Clark's Garage Tangled Light Pile" class="garage-bg-img" />
@@ -461,14 +499,15 @@
   <section id="scene-yard" class="scene-view hidden">
     <div class="yard-svg-wrap" id="yard-wrap">
 
-      <svg id="house-svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <!-- ACT 1–5: ILLUSTRATED YARD BACKGROUND + TRANSPARENT LIGHTS/DECO OVERLAY (1280x720) -->
+      <svg id="house-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#050811" />
-            <stop offset="100%" stop-color="#111d33" />
+            <stop offset="0%" stop-color="#0d1629" />
+            <stop offset="100%" stop-color="#1c2c4a" />
           </linearGradient>
           <filter id="bulb-glow" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="2.0" result="blur" />
+            <feGaussianBlur stdDeviation="2.2" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -480,82 +519,51 @@
           </linearGradient>
         </defs>
 
-        <rect x="-1000" y="-300" width="3400" height="750" fill="url(#nightSkyGrad)" />
-        <circle cx="640" cy="40" r="28" fill="#fef3c7" opacity="0.88" />
-        <g fill="#fff" opacity="0.65">
-          <circle cx="-350" cy="30" r="2" /><circle cx="-120" cy="60" r="1.8" /><circle cx="110" cy="50" r="2" />
-          <circle cx="280" cy="36" r="1.6" /><circle cx="460" cy="60" r="1.5" /><circle cx="850" cy="45" r="2" />
-          <circle cx="1080" cy="58" r="1.8" /><circle cx="1450" cy="35" r="2" /><circle cx="1680" cy="65" r="1.8" />
-        </g>
-        <rect x="-1000" y="445" width="3400" height="350" fill="#d8e6f2" />
-        <ellipse cx="640" cy="465" rx="1600" ry="34" fill="#e6f0f9" />
+        <!-- Wide Sky & Snow Extension (Visible when zoomed out in Act 5 Block View) -->
+        <rect x="-1000" y="-200" width="3400" height="720" fill="url(#nightSkyGrad)" />
+        <rect x="-1000" y="500" width="3400" height="400" fill="#b9cce0" />
+        <rect x="-1000" y="612" width="3400" height="32" fill="#92a5b8" />
 
+        <!-- ACT 5: THE WHOLE BLOCK (4 NEIGHBORING HOUSES FLANKING yard-bg.jpg) -->
         <g id="block-expansion-group" class="hidden">
-          <rect x="-380" y="255" width="250" height="190" fill="#161f2e" stroke="#283548" stroke-width="2" />
-          <polygon points="-400,258 -255,155 -110,258" fill="#101726" stroke="#283548" stroke-width="2" />
-          <g fill="#f0b429" opacity="0.35"><rect x="-340" y="285" width="40" height="36" /><rect x="-210" y="285" width="40" height="36" /><rect x="-340" y="365" width="44" height="40" /><rect x="-214" y="365" width="44" height="40" /></g>
-          <rect x="-275" y="370" width="40" height="75" fill="#2e1d18" />
+          <!-- Far Left House (-420..-170) -->
+          <rect x="-420" y="300" width="250" height="200" fill="#232c3d" stroke="#0d121c" stroke-width="2.5" />
+          <polygon points="-440,304 -295,205 -150,304" fill="#d9e5f2" stroke="#0d121c" stroke-width="2.5" />
+          <g fill="#f0b429" opacity="0.35"><rect x="-380" y="330" width="40" height="38" /><rect x="-250" y="330" width="40" height="38" /><rect x="-380" y="410" width="44" height="42" /><rect x="-254" y="410" width="44" height="42" /></g>
+          <rect x="-315" y="420" width="40" height="80" fill="#3a291f" />
 
-          <rect x="-100" y="270" width="180" height="175" fill="#182233" stroke="#283548" stroke-width="2" />
-          <polygon points="-115,273 -10,185 95,273" fill="#111827" stroke="#283548" stroke-width="2" />
-          <g fill="#f0b429" opacity="0.35"><rect x="-74" y="300" width="36" height="34" /><rect x="18" y="300" width="36" height="34" /></g>
-          <rect x="-28" y="375" width="36" height="70" fill="#2e1d18" />
+          <!-- Mid Left House (-140..20) -->
+          <rect x="-140" y="320" width="160" height="180" fill="#273142" stroke="#0d121c" stroke-width="2.5" />
+          <polygon points="-155,324 -60,235 35,324" fill="#d9e5f2" stroke="#0d121c" stroke-width="2.5" />
+          <g fill="#f0b429" opacity="0.35"><rect x="-112" y="350" width="34" height="36" /><rect x="-42" y="350" width="34" height="36" /></g>
+          <rect x="-78" y="425" width="36" height="75" fill="#3a291f" />
 
-          <rect x="1290" y="265" width="210" height="180" fill="#172030" stroke="#283548" stroke-width="2" />
-          <polygon points="1275,268 1395,170 1515,268" fill="#101726" stroke="#283548" stroke-width="2" />
-          <g fill="#f0b429" opacity="0.35"><rect x="1325" y="295" width="40" height="36" /><rect x="1425" y="295" width="40" height="36" /></g>
-          <rect x="1375" y="370" width="40" height="75" fill="#2e1d18" />
+          <!-- Mid Right House (1290..1500) -->
+          <rect x="1290" y="310" width="210" height="190" fill="#232c3d" stroke="#0d121c" stroke-width="2.5" />
+          <polygon points="1275,314 1395,215 1515,314" fill="#d9e5f2" stroke="#0d121c" stroke-width="2.5" />
+          <g fill="#f0b429" opacity="0.35"><rect x="1325" y="340" width="40" height="38" /><rect x="1425" y="340" width="40" height="38" /></g>
+          <rect x="1375" y="420" width="40" height="80" fill="#3a291f" />
 
-          <rect x="1540" y="250" width="240" height="195" fill="#151e2c" stroke="#283548" stroke-width="2" />
-          <polygon points="1520,253 1660,150 1800,253" fill="#0e1522" stroke="#283548" stroke-width="2" />
-          <g fill="#f0b429" opacity="0.35"><rect x="1575" y="280" width="42" height="36" /><rect x="1700" y="280" width="42" height="36" /><rect x="1575" y="362" width="46" height="40" /><rect x="1696" y="362" width="46" height="40" /></g>
-          <rect x="1640" y="368" width="40" height="77" fill="#2e1d18" />
+          <!-- Far Right House (1540..1780) -->
+          <rect x="1540" y="295" width="240" height="205" fill="#202838" stroke="#0d121c" stroke-width="2.5" />
+          <polygon points="1520,299 1660,200 1800,299" fill="#d9e5f2" stroke="#0d121c" stroke-width="2.5" />
+          <g fill="#f0b429" opacity="0.35"><rect x="1575" y="325" width="42" height="38" /><rect x="1700" y="325" width="42" height="38" /><rect x="1575" y="410" width="46" height="42" /><rect x="1696" y="410" width="46" height="42" /></g>
+          <rect x="1640" y="418" width="40" height="82" fill="#3a291f" />
+
           <g id="block-lights-layer" filter="url(#bulb-glow)"></g>
         </g>
 
-        <g id="your-house-group">
-          <text x="300" y="542" fill="#1e293b" font-size="16" font-weight="800" text-anchor="middle">YOUR HOUSE</text>
-          <polygon points="470,240 555,262 555,434 470,445" fill="#0f1624" stroke="#1e293b" stroke-width="2" />
-          <polygon points="300,115 470,240 568,262 395,134" fill="#0a0f1a" stroke="#1e293b" stroke-width="2" />
-          <rect x="130" y="240" width="340" height="205" fill="#172030" stroke="#283548" stroke-width="2.5" />
-          <polygon points="105,245 300,115 495,245" fill="#101726" stroke="#283548" stroke-width="2.5" />
-          <polygon points="484,340 542,350 542,435 484,442" fill="#1e293b" stroke="#334155" stroke-width="2" />
-          <rect x="272" y="358" width="56" height="87" fill="#2e1d18" stroke="#422a22" stroke-width="2" />
-          <circle cx="318" cy="404" r="3" fill="#f0b429" />
-          <g fill="#f0b429" opacity="0.35">
-            <rect x="165" y="268" width="50" height="46" rx="2" /><rect x="275" y="268" width="50" height="46" rx="2" /><rect x="385" y="268" width="50" height="46" rx="2" />
-            <rect x="165" y="360" width="60" height="52" rx="2" /><rect x="375" y="360" width="60" height="52" rx="2" />
-          </g>
-          <ellipse cx="185" cy="448" rx="48" ry="18" fill="#0f291e" />
-          <ellipse cx="415" cy="448" rx="48" ry="18" fill="#0f291e" />
-          <polygon points="65,450 25,450 65,310 105,450" fill="#0c261c" />
-          <polygon points="584,450 550,450 584,330 618,450" fill="#0c261c" />
+        <!-- ILLUSTRATED YARD BACKGROUND (YOUR HOUSE + GARY'S HOUSE) -->
+        <image id="yard-bg-image" href="yard-bg.jpg" x="0" y="0" width="1280" height="720" preserveAspectRatio="none" />
 
+        <!-- YOUR HOUSE LIGHTS & DECORATIONS (MAPPED TO yard-bg.jpg) -->
+        <g id="your-house-group">
           <g id="house-lights-layer" filter="url(#bulb-glow)"></g>
           <g id="your-decos-layer"></g>
         </g>
 
-        <g fill="#64748b" opacity="0.75">
-          <rect x="638" y="408" width="6" height="44" /><rect x="652" y="408" width="6" height="44" /><rect x="666" y="408" width="6" height="44" />
-          <rect x="632" y="420" width="46" height="4" /><rect x="632" y="436" width="46" height="4" />
-        </g>
-
+        <!-- GARY'S HOUSE LIGHTS & PROPS (MAPPED TO yard-bg.jpg) -->
         <g id="gary-house-group">
-          <text x="955" y="542" fill="#7f1d1d" font-size="16" font-weight="800" text-anchor="middle">GARY'S HOUSE</text>
-          <polygon points="1115,244 1196,266 1196,434 1115,445" fill="#181b24" stroke="#2b3040" stroke-width="2" />
-          <polygon points="945,126 1115,244 1208,266 1038,146" fill="#12141c" stroke="#2b3040" stroke-width="2" />
-          <rect x="775" y="244" width="340" height="201" fill="#1f2430" stroke="#333b4d" stroke-width="2.5" />
-          <polygon points="752,248 945,126 1138,248" fill="#151924" stroke="#333b4d" stroke-width="2.5" />
-          <rect x="917" y="360" width="56" height="85" fill="#2c1d18" />
-          <g fill="#93c5fd" opacity="0.18">
-            <rect x="810" y="272" width="48" height="44" rx="2" /><rect x="921" y="272" width="48" height="44" rx="2" /><rect x="1032" y="272" width="48" height="44" rx="2" />
-            <rect x="810" y="362" width="58" height="50" rx="2" /><rect x="1022" y="362" width="58" height="50" rx="2" />
-          </g>
-          <ellipse cx="830" cy="448" rx="46" ry="18" fill="#0f291e" />
-          <ellipse cx="1060" cy="448" rx="46" ry="18" fill="#0f291e" />
-          <polygon points="718,450 684,450 718,332 752,450" fill="#0c261c" />
-          <polygon points="1225,450 1190,450 1225,326 1260,450" fill="#0c261c" />
-
           <g id="gary-lights-layer" filter="url(#bulb-glow)"></g>
           <g id="gary-props-layer"></g>
         </g>
@@ -877,11 +885,7 @@ const WALKTHROUGH_STEPS = [
 ];
 let wtStep = 0;
 
-function openWalkthrough() {
-  wtStep = 0;
-  renderWalkthrough();
-  document.getElementById("walkthrough-modal").classList.remove("hidden");
-}
+function openWalkthrough() { wtStep = 0; renderWalkthrough(); document.getElementById("walkthrough-modal").classList.remove("hidden"); }
 function renderWalkthrough() {
   const s = WALKTHROUGH_STEPS[wtStep];
   document.getElementById("wt-icon").textContent = s.icon;
@@ -890,11 +894,7 @@ function renderWalkthrough() {
   for (let i = 0; i < 3; i++) document.getElementById(`wt-dot-${i}`).classList.toggle("active", i === wtStep);
   document.getElementById("wt-next-btn").textContent = wtStep === 2 ? "Let's Go! 🎄" : "Next →";
 }
-function closeWalkthrough() {
-  state.seenEvents.walkthroughDone = true;
-  document.getElementById("walkthrough-modal").classList.add("hidden");
-  saveGame();
-}
+function closeWalkthrough() { state.seenEvents.walkthroughDone = true; document.getElementById("walkthrough-modal").classList.add("hidden"); saveGame(); }
 
 const RANDOM_EVENTS = [
   { type: "pos", label: "🧝 Syrup Rush (2x Auto Speed)", title: "🧝 Maple Syrup Overdrive!", body: "A hyperactive elf chugged a bottle of maple syrup in your garage! All auto-testing & auto-hanging is 2x faster for 20 seconds!", duration: 20, incomeMult: 1.0, speedMult: 2.0 },
@@ -916,7 +916,7 @@ const RANDOM_EVENTS = [
 ];
 
 // ==========================================
-// 3. PROCEDURAL SEGMENTS: HOUSE, BLOCK & AERIAL LOTS
+// 3. PROCEDURAL SEGMENTS MAPPED TO yard-bg.jpg (1280x720)
 // ==========================================
 function buildHouseSegments() {
   const segs = [];
@@ -926,31 +926,59 @@ function buildHouseSegments() {
       segs.push({ x1: x1 + (x2 - x1) * t0, y1: y1 + (y2 - y1) * t0, x2: x1 + (x2 - x1) * t1, y2: y1 + (y2 - y1) * t1, count: bulbsPerPart });
     }
   };
-  addSplit(105, 245, 495, 245, 4, 8);
-  for (let row = 0; row < 3; row++) {
-    const dy = row * 7 - 7, inset = row === 0 ? 12 : (row === 1 ? 4 : 8);
-    addSplit(137 + inset, 448 + dy, 233 - inset, 448 + dy, 1, 7);
-    addSplit(367 + inset, 448 + dy, 463 - inset, 448 + dy, 1, 7);
+
+  // 1. Main House Front Eave (4 strands)
+  addSplit(118, 278, 434, 278, 4, 8);
+  // 2. Front Bushes (4 strands)
+  addSplit(112, 488, 200, 488, 1, 7);
+  addSplit(114, 504, 198, 504, 1, 7);
+  addSplit(306, 488, 428, 488, 1, 8);
+  addSplit(308, 504, 426, 504, 1, 8);
+  // 3. Attached Garage Eave & Door Top (3 strands)
+  addSplit(442, 386, 602, 386, 2, 7);
+  addSplit(464, 406, 578, 406, 1, 8);
+  // 4. Porch Gable & Eaves (3 strands)
+  addSplit(205, 396, 260, 358, 1, 6);
+  addSplit(260, 358, 315, 396, 1, 6);
+  addSplit(205, 396, 315, 396, 1, 8);
+  // 5. Main Roof Ridge & Slopes (5 strands)
+  addSplit(166, 198, 468, 198, 3, 7);
+  addSplit(118, 278, 166, 198, 1, 7);
+  addSplit(434, 278, 468, 198, 1, 7);
+  // 6. Left Pine Tree (6 even wrap tiers)
+  for (let tier = 0; tier < 6; tier++) {
+    const f = tier / 6, y = 486 - f * 145, hw = (1 - f) * 44;
+    addSplit(92 - hw, y, 92 + hw, y, 1, Math.max(3, Math.round(8 - tier)));
   }
-  addSplit(130, 342, 470, 342, 4, 7);
-  addSplit(105, 245, 300, 115, 3, 7);
-  addSplit(300, 115, 495, 245, 3, 7);
-  addSplit(472, 242, 566, 262, 2, 6);
-  addSplit(302, 116, 395, 134, 2, 6);
-
-  for (let tier = 0; tier < 6; tier++) { const frac = tier / 6, y = 445 - frac * 120, halfW = (1 - frac) * 38; addSplit(65 - halfW, y, 65 + halfW, y, 1, Math.max(3, Math.round(8 - tier))); }
-  for (let tier = 0; tier < 5; tier++) { const frac = tier / 5, y = 445 - frac * 102, halfW = (1 - frac) * 32; addSplit(584 - halfW, y, 584 + halfW, y, 1, Math.max(3, Math.round(7 - tier))); }
-
-  [[165, 268, 215, 314], [275, 268, 325, 314], [385, 268, 435, 314], [165, 360, 225, 412], [375, 360, 435, 412]]
+  // 7. Garage Roof Ridge & Slopes (3 strands)
+  addSplit(468, 324, 604, 324, 1, 8);
+  addSplit(442, 386, 468, 324, 1, 5);
+  addSplit(602, 386, 604, 324, 1, 5);
+  // 8. Window Outlines (10 strands)
+  [[168, 298, 204, 348], [264, 298, 300, 348], [356, 298, 392, 348], [168, 406, 204, 456], [356, 406, 392, 456]]
     .forEach(([x1, y1, x2, y2]) => { addSplit(x1, y1, x2, y1, 1, 5); addSplit(x1, y2, x2, y2, 1, 5); });
-  addSplit(272, 358, 328, 358, 1, 6); addSplit(272, 358, 272, 444, 1, 6); addSplit(328, 358, 328, 444, 1, 6);
-  addSplit(484, 340, 542, 350, 1, 6);
-
-  for (let r = 1; r <= 9; r++) { const frac = r / 10, y = 242 - frac * 118, halfW = (1 - frac) * 182; addSplit(300 - halfW, y, 300 + halfW, y, halfW > 110 ? 3 : (halfW > 55 ? 2 : 1), 6); }
-  [256, 280, 304, 328, 352, 376, 400, 424].forEach(y => addSplit(134, y, 466, y, 3, 7));
-  for (let r = 1; r <= 6; r++) { const frac = r / 7; addSplit(300 + frac * 170, 115 + frac * 125, 395 + frac * 170, 134 + frac * 125, 1, 6); }
-  for (let r = 1; r <= 5; r++) addSplit(474, 248 + r * 32, 552, 268 + r * 30, 2, 5);
-  for (let r = 0; r < 8; r++) addSplit(40, 462 + r * 8, 600, 462 + r * 8, 4, 8);
+  // 9. Picket Fence Trim (2 strands)
+  addSplit(548, 530, 738, 530, 2, 7);
+  // 10. Main Roof Snow Shingle Fill Rows (18 strands)
+  for (let r = 1; r <= 6; r++) {
+    const f = r / 7;
+    const y = 278 - f * 80;
+    const xL = 118 + f * 48;
+    const xR = 434 + f * 34;
+    addSplit(xL, y, xR, y, 3, 7);
+  }
+  // 11. Front Siding Horizontal Rows (18 strands)
+  [292, 320, 348, 376, 428, 462].forEach(y => addSplit(134, y, 422, y, 3, 7));
+  // 12. Garage Roof & Wall Fill (8 strands)
+  for (let r = 1; r <= 4; r++) {
+    const f = r / 5;
+    addSplit(444 + f * 24, 386 - f * 62, 600, 386 - f * 62, 2, 6);
+  }
+  // 13. Snowy Front Lawn Net-Lights (24 strands)
+  for (let r = 0; r < 6; r++) {
+    const y = 528 + r * 12;
+    addSplit(30, y, 520, y, 4, 8);
+  }
   return segs;
 }
 const HOUSE_SEGMENTS = buildHouseSegments();
@@ -959,12 +987,12 @@ function buildBlockSegments() {
   const segs = [];
   const addLine = (x1, y1, x2, y2, count) => segs.push({ x1, y1, x2, y2, count });
   const houses = [
-    { x: -380, y: 255, w: 250, h: 190, peakX: -255, peakY: 155, eaveL: -400, eaveR: -110 },
-    { x: -100, y: 270, w: 180, h: 175, peakX: -10,  peakY: 185, eaveL: -115, eaveR: 95 },
-    { x: 1290, y: 265, w: 210, h: 180, peakX: 1395, peakY: 170, eaveL: 1275, eaveR: 1515 },
-    { x: 1540, y: 250, w: 240, h: 195, peakX: 1660, peakY: 150, eaveL: 1520, eaveR: 1800 }
+    { x: -420, y: 300, w: 250, h: 200, peakX: -295, peakY: 205, eaveL: -440, eaveR: -150 },
+    { x: -140, y: 320, w: 160, h: 180, peakX: -60,  peakY: 235, eaveL: -155, eaveR: 35 },
+    { x: 1290, y: 310, w: 210, h: 190, peakX: 1395, peakY: 215, eaveL: 1275, eaveR: 1515 },
+    { x: 1540, y: 295, w: 240, h: 205, peakX: 1660, peakY: 200, eaveL: 1520, eaveR: 1800 }
   ];
-  houses.forEach(h => { addLine(h.eaveL, h.y + 3, h.eaveR, h.y + 3, 12); addLine(h.eaveL, h.y + 3, h.peakX, h.peakY, 8); addLine(h.peakX, h.peakY, h.eaveR, h.y + 3, 8); });
+  houses.forEach(h => { addLine(h.eaveL, h.y + 4, h.eaveR, h.y + 4, 12); addLine(h.eaveL, h.y + 4, h.peakX, h.peakY, 8); addLine(h.peakX, h.peakY, h.eaveR, h.y + 4, 8); });
   for (let r = 1; r <= 5; r++) houses.forEach(h => addLine(h.x + 6, h.y + r * (h.h / 6), h.x + h.w - 6, h.y + r * (h.h / 6), 10));
   for (let r = 1; r <= 4; r++) houses.forEach(h => { const f = r / 5, y = h.y - f * (h.y - h.peakY), hw = (1 - f) * ((h.eaveR - h.eaveL) / 2); addLine(h.peakX - hw, y, h.peakX + hw, y, 8); });
   return segs;
@@ -991,7 +1019,7 @@ const DECORATIONS = [
   { id: "snowman",     name: "Vintage Blow-Mold Snowman",  unlockAt: 40,   installTime: 9,  incomeBonus: 0.08, lumens: 1800,   desc: "Classic 80s glowing lawn snowman (+8% income, +1,800 lm)." },
   { id: "reindeer",    name: "Animated Wireframe Deer",    unlockAt: 75,   installTime: 11, incomeBonus: 0.09, lumens: 3200,   desc: "Nods its head majestically on the lawn (+9% income, +3,200 lm)." },
   { id: "pvcArches",   name: "PVC Sidewalk Light Arches",  unlockAt: 120,  installTime: 13, incomeBonus: 0.10, lumens: 5500,   desc: "Walk-under glowing tunnel over the walkway (+10% income, +5,500 lm)." },
-  { id: "nutcracker",  name: "6-Ft Nutcracker Guard",      unlockAt: 180,  installTime: 15, incomeBonus: 0.11, lumens: 8500,   desc: "Full-size 6-ft guard beside your front door (+11% income, +8,500 lm)." },
+  { id: "nutcracker",  name: "6-Ft Nutcracker Guard",      unlockAt: 180,  installTime: 15, incomeBonus: 0.11, lumens: 8500,   desc: "Full-size 6-ft guard beside your front porch (+11% income, +8,500 lm)." },
   { id: "nativity",    name: "Glowing Nativity Scene",     unlockAt: 260,  installTime: 18, incomeBonus: 0.12, lumens: 12000,  desc: "Classic neighborhood centerpiece (+12% income, +12,000 lm)." },
   { id: "roofSleigh",  name: "Roofline Glowing Sleigh",    unlockAt: 360,  installTime: 22, incomeBonus: 0.14, lumens: 16000,  desc: "Wireframe Santa & reindeer on the roof (+14% income, +16,000 lm)." },
   { id: "joySign",     name: "Giant Rooftop 'JOY' Sign",   unlockAt: 480,  installTime: 25, incomeBonus: 0.16, lumens: 22000,  desc: "Blinding neon letters visible from the highway (+16% income, +22,000 lm)." },
@@ -1447,16 +1475,16 @@ function updateUpgradesUI() {
 }
 
 // ==========================================
-// 10. RENDERING
+// 10. RENDERING (MAPPED TO yard-bg.jpg 1280x720)
 // ==========================================
 function makeDetailedBulbHTML(x, y, r, color, delay) {
-  return `<g class="twinkle" style="animation-delay:${delay}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.42).toFixed(1)}" fill="#ffffff" opacity="0.88" /></g>`;
+  return `<g class="twinkle" style="animation-delay:${delay}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" /><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.42).toFixed(1)}" fill="#ffffff" opacity="0.9" /></g>`;
 }
 function updateCameraZoom() {
   const act = getCurrentAct(), streetSvg = document.getElementById("house-svg"), townSvg = document.getElementById("town-map-svg"), blockGroup = document.getElementById("block-expansion-group");
   if (act >= 6) { streetSvg.classList.add("hidden"); townSvg.classList.remove("hidden"); }
-  else if (act === 5) { townSvg.classList.add("hidden"); streetSvg.classList.remove("hidden"); streetSvg.setAttribute("viewBox", "-440 40 2280 560"); blockGroup.classList.remove("hidden"); }
-  else { townSvg.classList.add("hidden"); streetSvg.classList.remove("hidden"); streetSvg.setAttribute("viewBox", "0 0 1280 580"); blockGroup.classList.add("hidden"); }
+  else if (act === 5) { townSvg.classList.add("hidden"); streetSvg.classList.remove("hidden"); streetSvg.setAttribute("viewBox", "-460 0 2260 720"); blockGroup.classList.remove("hidden"); }
+  else { townSvg.classList.add("hidden"); streetSvg.classList.remove("hidden"); streetSvg.setAttribute("viewBox", "0 0 1280 720"); blockGroup.classList.add("hidden"); }
 }
 
 function renderWorkbench() {
@@ -1497,7 +1525,6 @@ function renderWorkbench() {
   document.getElementById("dead-left").textContent = currentStrand.filter(b => b.isDead && !b.fixed).length;
 }
 
-// MOBILE TOUCH-DRAG SUPPORT FOR VOLTAGE PEN LV 1
 document.getElementById("strand-container").addEventListener("touchmove", (e) => {
   if ((state.upgrades.voltagePen || 0) !== 1 || benchPhase !== "testing") return;
   const touch = e.touches[0];
@@ -1524,21 +1551,32 @@ function renderDecoQueue() {
   });
 }
 
+// DECORATIONS POSITIONED DIRECTLY ON yard-bg.jpg (1280x720)
 function renderInstalledDecos() {
   const layer = document.getElementById("your-decos-layer");
   let html = "";
-  if (state.installedDecos.includes("legLamp")) html += `<g filter="url(#bulb-glow)"><polygon points="183,384 207,384 202,366 188,366" fill="#fde047" stroke="#eab308" stroke-width="1.2" /><path d="M 195 384 L 195 402 L 199 408 L 192 410" fill="none" stroke="#fca5a5" stroke-width="3.8" stroke-linecap="round" /><rect x="188" y="409" width="14" height="3.5" fill="#1e293b" /></g>`;
-  if (state.installedDecos.includes("candyCanes")) [244, 356].forEach(x => { html += `<g filter="url(#bulb-glow)"><path d="M ${x} 462 L ${x} 422 C ${x} 410, ${x + 15} 410, ${x + 15} 422" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" /><path d="M ${x} 462 L ${x} 422 C ${x} 410, ${x + 15} 410, ${x + 15} 422" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-dasharray="5 5" stroke-linecap="round" /></g>`; });
-  if (state.installedDecos.includes("snowman")) html += `<g><circle cx="218" cy="436" r="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><circle cx="218" cy="414" r="12.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><circle cx="218" cy="396" r="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" /><rect x="206" y="404" width="24" height="5" rx="2.5" fill="#dc2626" /><polygon points="220,396 232,398 220,400" fill="#f97316" /><circle cx="215" cy="393" r="1.5" fill="#111" /><circle cx="221" cy="393" r="1.5" fill="#111" /><circle cx="218" cy="414" r="2" fill="#111" /><circle cx="218" cy="424" r="2" fill="#111" /><rect x="208" y="384" width="20" height="4" fill="#111" /><rect x="212" y="374" width="12" height="11" fill="#111" /></g>`;
-  if (state.installedDecos.includes("reindeer")) html += `<g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="478" cy="426" rx="18" ry="8" fill="none" stroke="#fef08a" stroke-width="2.5" /><line x1="464" y1="432" x2="461" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="471" y1="434" x2="469" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="485" y1="434" x2="487" y2="454" stroke="#fef08a" stroke-width="2.5" /><line x1="491" y1="432" x2="495" y2="454" stroke="#fef08a" stroke-width="2.5" /><path d="M 493 420 L 503 402 L 512 404" fill="none" stroke="#fef08a" stroke-width="2.8" /><path d="M 501 402 L 497 389 M 502 400 L 508 389" stroke="#fef08a" stroke-width="2" /><circle cx="513" cy="404" r="2.8" fill="#ef4444" /></g>`;
-  if (state.installedDecos.includes("pvcArches")) html += `<g filter="url(#bulb-glow)"><path d="M 244 464 Q 300 342 356 464" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-dasharray="8 6" class="twinkle" /><path d="M 256 464 Q 300 362 344 464" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-dasharray="7 6" class="twinkle" /></g>`;
-  if (state.installedDecos.includes("nutcracker")) html += `<g><rect x="334" y="428" width="7" height="18" fill="#111" /><rect x="344" y="428" width="7" height="18" fill="#111" /><rect x="332" y="398" width="21" height="30" fill="#dc2626" stroke="#facc15" stroke-width="1.5" /><rect x="332" y="414" width="21" height="4.5" fill="#111" /><rect x="339" y="413" width="7" height="6.5" fill="#facc15" /><rect x="335" y="382" width="15" height="16" fill="#fde68a" /><circle cx="339" cy="388" r="1.5" fill="#111" /><circle cx="346" cy="388" r="1.5" fill="#111" /><rect x="336" y="393" width="13" height="3" fill="#fff" /><rect x="333" y="366" width="19" height="16" fill="#1e293b" /><polygon points="333,366 337,358 342,366 347,358 352,366" fill="#facc15" /></g>`;
-  if (state.installedDecos.includes("nativity")) html += `<g filter="url(#bulb-glow)"><polygon points="94,458 94,418 134,392 174,418 174,458" fill="rgba(15,23,42,0.85)" stroke="#f0b429" stroke-width="3" /><circle cx="118" cy="434" r="5.5" fill="#fde68a" /><rect x="113" y="440" width="10" height="17" fill="#93c5fd" /><circle cx="150" cy="434" r="5.5" fill="#fde68a" /><rect x="145" y="440" width="10" height="17" fill="#a78bfa" /><ellipse cx="134" cy="451" rx="8" ry="4.5" fill="#fef08a" /><polygon points="134,372 137,381 146,381 139,386 142,395 134,390 126,395 129,386 122,381 131,381" fill="#fef08a" class="twinkle" /></g>`;
-  if (state.installedDecos.includes("roofSleigh")) html += `<g filter="url(#bulb-glow)" class="twinkle"><path d="M 340 176 Q 375 182 414 166" fill="none" stroke="#f0b429" stroke-width="3" /><path d="M 346 172 L 352 150 Q 368 164 388 158 L 402 144 L 406 164 Z" fill="#dc2626" stroke="#f0b429" stroke-width="2" /><circle cx="372" cy="146" r="7" fill="#fde68a" /><polygon points="365,143 372,131 379,143" fill="#dc2626" /></g>`;
-  if (state.installedDecos.includes("joySign")) html += `<g filter="url(#bulb-glow)"><rect x="260" y="184" width="80" height="38" rx="5" fill="rgba(127,29,29,0.85)" stroke="#fef08a" stroke-width="2.5" /><text x="300" y="213" fill="#ff4d4d" font-size="28" font-weight="900" text-anchor="middle" class="twinkle">JOY</text></g>`;
-  if (state.installedDecos.includes("megaTree")) html += `<g filter="url(#bulb-glow)"><polygon points="584,274 540,452 628,452" fill="rgba(20,83,45,0.75)" stroke="#22c55e" stroke-width="3" /><line x1="584" y1="278" x2="552" y2="450" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="574" y2="450" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="594" y2="450" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="584" y1="278" x2="616" y2="450" stroke="#f778ba" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><polygon points="584,254 589,266 601,266 591,273 595,285 584,278 573,285 577,273 567,266 579,266" fill="#fef08a" class="twinkle" /></g>`;
-  if (state.installedDecos.includes("streetCanopy")) html += `<g filter="url(#bulb-glow)"><path d="M -380 250 Q 640 20 1780 250" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 10" class="twinkle" /><path d="M -380 270 Q 640 55 1780 270" fill="none" stroke="#58a6ff" stroke-width="3.5" stroke-dasharray="10 10" class="twinkle" /></g>`;
-  if (state.installedDecos.includes("iceRink")) html += `<ellipse cx="640" cy="520" rx="220" ry="26" fill="rgba(147, 197, 253, 0.75)" stroke="#ffffff" stroke-width="3" />`;
+  // Leg Lamp in right 1st-floor window (356..392, 406..456)
+  if (state.installedDecos.includes("legLamp")) html += `<g filter="url(#bulb-glow)"><polygon points="362,428 386,428 381,412 367,412" fill="#fde047" stroke="#eab308" stroke-width="1.2" /><path d="M 374 428 L 374 446 L 378 451 L 371 453" fill="none" stroke="#fca5a5" stroke-width="3.6" stroke-linecap="round" /><rect x="367" y="452" width="14" height="3" fill="#1e293b" /></g>`;
+  // Candy Canes flanking porch walkway
+  if (state.installedDecos.includes("candyCanes")) [206, 308].forEach(x => { html += `<g filter="url(#bulb-glow)"><path d="M ${x} 538 L ${x} 500 C ${x} 488, ${x + 14} 488, ${x + 14} 500" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" /><path d="M ${x} 538 L ${x} 500 C ${x} 488, ${x + 14} 488, ${x + 14} 500" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="5 5" stroke-linecap="round" /></g>`; });
+  // Blow-Mold Snowman on left snowy lawn
+  if (state.installedDecos.includes("snowman")) html += `<g><circle cx="170" cy="542" r="18" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><circle cx="170" cy="518" r="13" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><circle cx="170" cy="498" r="9.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><rect x="158" y="507" width="24" height="5" rx="2.5" fill="#dc2626" /><polygon points="172,498 184,500 172,502" fill="#f97316" /><circle cx="167" cy="495" r="1.5" fill="#111" /><circle cx="173" cy="495" r="1.5" fill="#111" /><circle cx="170" cy="518" r="2" fill="#111" /><circle cx="170" cy="528" r="2" fill="#111" /><rect x="160" y="486" width="20" height="4" fill="#111" /><rect x="164" y="476" width="12" height="11" fill="#111" /></g>`;
+  // Animated Wireframe Reindeer near right lawn/driveway
+  if (state.installedDecos.includes("reindeer")) html += `<g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="388" cy="534" rx="18" ry="8" fill="none" stroke="#fef08a" stroke-width="2.5" /><line x1="374" y1="540" x2="371" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="381" y1="542" x2="379" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="395" y1="542" x2="397" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="401" y1="540" x2="405" y2="562" stroke="#fef08a" stroke-width="2.5" /><path d="M 403 528 L 413 510 L 422 512" fill="none" stroke="#fef08a" stroke-width="2.8" /><path d="M 411 510 L 407 497 M 412 508 L 418 497" stroke="#fef08a" stroke-width="2" /><circle cx="423" cy="512" r="2.8" fill="#ef4444" /></g>`;
+  // PVC Sidewalk Light Arches over porch walkway
+  if (state.installedDecos.includes("pvcArches")) html += `<g filter="url(#bulb-glow)"><path d="M 204 548 Q 260 432 316 548" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-dasharray="8 6" class="twinkle" /><path d="M 216 548 Q 260 450 304 548" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-dasharray="7 6" class="twinkle" /></g>`;
+  // 6-Ft Nutcracker Guard beside front porch steps
+  if (state.installedDecos.includes("nutcracker")) html += `<g><rect x="318" y="494" width="7" height="18" fill="#111" /><rect x="328" y="494" width="7" height="18" fill="#111" /><rect x="316" y="464" width="21" height="30" fill="#dc2626" stroke="#facc15" stroke-width="1.5" /><rect x="316" y="480" width="21" height="4.5" fill="#111" /><rect x="323" y="479" width="7" height="6.5" fill="#facc15" /><rect x="319" y="448" width="15" height="16" fill="#fde68a" /><circle cx="323" cy="454" r="1.5" fill="#111" /><circle cx="330" cy="454" r="1.5" fill="#111" /><rect x="320" y="459" width="13" height="3" fill="#fff" /><rect x="317" y="432" width="19" height="16" fill="#1e293b" /><polygon points="317,432 321,424 326,432 331,424 336,432" fill="#facc15" /></g>`;
+  // Glowing Nativity Scene on far-left lawn
+  if (state.installedDecos.includes("nativity")) html += `<g filter="url(#bulb-glow)"><polygon points="56,568 56,528 96,502 136,528 136,568" fill="rgba(15,23,42,0.85)" stroke="#f0b429" stroke-width="3" /><circle cx="80" cy="544" r="5.5" fill="#fde68a" /><rect x="75" y="550" width="10" height="17" fill="#93c5fd" /><circle cx="112" cy="544" r="5.5" fill="#fde68a" /><rect x="107" y="550" width="10" height="17" fill="#a78bfa" /><ellipse cx="96" cy="561" rx="8" ry="4.5" fill="#fef08a" /><polygon points="96,482 99,491 108,491 101,496 104,505 96,500 88,505 91,496 84,491 93,491" fill="#fef08a" class="twinkle" /></g>`;
+  // Roofline Glowing Sleigh on main snowy roof
+  if (state.installedDecos.includes("roofSleigh")) html += `<g filter="url(#bulb-glow)" class="twinkle"><path d="M 290 248 Q 325 254 364 238" fill="none" stroke="#f0b429" stroke-width="3" /><path d="M 296 244 L 302 222 Q 318 236 338 230 L 352 216 L 356 236 Z" fill="#dc2626" stroke="#f0b429" stroke-width="2" /><circle cx="322" cy="218" r="7" fill="#fde68a" /><polygon points="315,215 322,203 329,215" fill="#dc2626" /></g>`;
+  // Giant Rooftop JOY Sign on main roof
+  if (state.installedDecos.includes("joySign")) html += `<g filter="url(#bulb-glow)"><rect x="172" y="218" width="84" height="38" rx="5" fill="rgba(127,29,29,0.88)" stroke="#fef08a" stroke-width="2.5" /><text x="214" y="247" fill="#ff4d4d" font-size="28" font-weight="900" text-anchor="middle" class="twinkle">JOY</text></g>`;
+  // 20-Ft Mega-Tree Frame over the left pine / yard
+  if (state.installedDecos.includes("megaTree")) html += `<g filter="url(#bulb-glow)"><polygon points="622,315 582,492 662,492" fill="rgba(20,83,45,0.8)" stroke="#22c55e" stroke-width="3" /><line x1="622" y1="320" x2="592" y2="490" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="612" y2="490" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="632" y2="490" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="652" y2="490" stroke="#f778ba" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><polygon points="622,294 627,306 639,306 629,313 633,325 622,318 611,325 615,313 605,306 617,306" fill="#fef08a" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("streetCanopy")) html += `<g filter="url(#bulb-glow)"><path d="M -420 290 Q 640 40 1780 290" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 10" class="twinkle" /><path d="M -420 315 Q 640 75 1780 315" fill="none" stroke="#58a6ff" stroke-width="3.5" stroke-dasharray="10 10" class="twinkle" /></g>`;
+  if (state.installedDecos.includes("iceRink")) html += `<ellipse cx="640" cy="655" rx="220" ry="26" fill="rgba(147, 197, 253, 0.78)" stroke="#ffffff" stroke-width="3" />`;
   layer.innerHTML = html;
 }
 
@@ -1570,20 +1608,10 @@ function renderAerialTownMap() {
 
   const decoLayer = document.getElementById("aerial-decos-layer");
   let dHtml = "";
-  if (state.installedDecos.includes("streetCanopy")) {
-    dHtml += `<line x1="420" y1="420" x2="780" y2="420" stroke="#fef08a" stroke-width="6" stroke-dasharray="10 8" class="twinkle" />`;
-  }
-  if (state.installedDecos.includes("iceRink")) {
-    dHtml += `<ellipse cx="600" cy="490" rx="26" ry="38" fill="rgba(147, 197, 253, 0.85)" stroke="#ffffff" stroke-width="2.5" />`;
-  }
-  if (state.installedDecos.includes("townTree")) {
-    dHtml += `<circle cx="600" cy="340" r="36" fill="rgba(34, 197, 94, 0.85)" stroke="#fef08a" stroke-width="3" class="twinkle" />
-              <polygon points="600,318 605,332 620,332 608,340 612,354 600,346 588,354 592,340 580,332 595,332" fill="#fef08a" />`;
-  }
-  if (state.installedDecos.includes("waterCrown")) {
-    dHtml += `<circle cx="1095" cy="72" r="28" fill="none" stroke="#f0b429" stroke-width="5" stroke-dasharray="6 5" class="twinkle" />
-              <circle cx="1095" cy="72" r="14" fill="#fef08a" opacity="0.85" class="twinkle" />`;
-  }
+  if (state.installedDecos.includes("streetCanopy")) dHtml += `<line x1="420" y1="420" x2="780" y2="420" stroke="#fef08a" stroke-width="6" stroke-dasharray="10 8" class="twinkle" />`;
+  if (state.installedDecos.includes("iceRink")) dHtml += `<ellipse cx="600" cy="490" rx="26" ry="38" fill="rgba(147, 197, 253, 0.85)" stroke="#ffffff" stroke-width="2.5" />`;
+  if (state.installedDecos.includes("townTree")) dHtml += `<circle cx="600" cy="340" r="36" fill="rgba(34, 197, 94, 0.85)" stroke="#fef08a" stroke-width="3" class="twinkle" /><polygon points="600,318 605,332 620,332 608,340 612,354 600,346 588,354 592,340 580,332 595,332" fill="#fef08a" />`;
+  if (state.installedDecos.includes("waterCrown")) dHtml += `<circle cx="1095" cy="72" r="28" fill="none" stroke="#f0b429" stroke-width="5" stroke-dasharray="6 5" class="twinkle" /><circle cx="1095" cy="72" r="14" fill="#fef08a" opacity="0.85" class="twinkle" />`;
   if (decoLayer) decoLayer.innerHTML = dHtml;
 }
 
@@ -1595,12 +1623,12 @@ function renderHouseLights() {
   if (getCurrentAct() >= 6) { renderAerialTownMap(); return; }
   if (state.hungStrands === 0 || state.breakerTripped) { layer.innerHTML = ""; blockLayer.innerHTML = ""; return; }
 
-  const palette = getLightPalette(), radius = state.upgrades.c9Bulbs ? 3.0 : (state.upgrades.c7Bulbs ? 2.3 : 1.7);
+  const palette = getLightPalette(), radius = state.upgrades.c9Bulbs ? 3.2 : (state.upgrades.c7Bulbs ? 2.5 : 1.9);
   const segCount = Math.min(state.hungStrands, HOUSE_SEGMENTS.length);
   let html = "";
   for (let s = 0; s < segCount; s++) {
     const seg = HOUSE_SEGMENTS[s];
-    html += `<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#163621" stroke-width="1" opacity="0.65" />`;
+    html += `<line x1="${seg.x1.toFixed(1)}" y1="${seg.y1.toFixed(1)}" x2="${seg.x2.toFixed(1)}" y2="${seg.y2.toFixed(1)}" stroke="#163621" stroke-width="1.2" opacity="0.7" />`;
     for (let i = 0; i < seg.count; i++) {
       const t = seg.count === 1 ? 0.5 : i / (seg.count - 1);
       html += makeDetailedBulbHTML(seg.x1 + (seg.x2 - seg.x1) * t, seg.y1 + (seg.y2 - seg.y1) * t, radius, palette[(i + s) % palette.length], ((i * 0.18 + s * 0.23) % 1.5).toFixed(2));
@@ -1609,7 +1637,7 @@ function renderHouseLights() {
   layer.innerHTML = html;
 
   if (getCurrentAct() === 5) {
-    const blockCount = Math.min(BLOCK_SEGMENTS.length, Math.max(4, Math.floor((state.hungStrands - 135) / 10)));
+    const blockCount = Math.min(BLOCK_SEGMENTS.length, Math.max(4, Math.floor((state.hungStrands - 95) / 10)));
     let bHtml = "";
     for (let s = 0; s < blockCount; s++) {
       const seg = BLOCK_SEGMENTS[s];
@@ -1622,35 +1650,45 @@ function renderHouseLights() {
   } else { blockLayer.innerHTML = ""; }
 }
 
+// GARY'S HOUSE LIGHTS & PROPS MAPPED TO yard-bg.jpg (RIGHT SIDE)
 function renderGaryHouse() {
   const act = getCurrentAct(); lastRenderedAct = act; updateCameraZoom();
   const props = document.getElementById("gary-props-layer"), lights = document.getElementById("gary-lights-layer");
   props.innerHTML = ""; lights.innerHTML = "";
-  if (act >= 5) { props.innerHTML = `<ellipse cx="835" cy="448" rx="34" ry="8" fill="#991b1b" opacity="0.75" />`; return; }
+  if (act >= 5) { props.innerHTML = `<ellipse cx="925" cy="542" rx="34" ry="8" fill="#991b1b" opacity="0.8" />`; return; }
 
   let lightHTML = "", propHTML = "";
-  for (let i = 0; i <= 26; i++) lightHTML += makeDetailedBulbHTML(752 + i * 14.8, 248, 2.2, "#fef08a", (i * 0.14 % 1.5).toFixed(2));
-  for (let i = 0; i <= 9; i++) { const t = i / 9; lightHTML += makeDetailedBulbHTML(1118 + t * 88, 248 + t * 18, 2.0, "#fef08a", "0.2"); }
-  for (let i = 0; i <= 18; i++) { const t = i / 18; lightHTML += makeDetailedBulbHTML(752 + t * 193, 248 - t * 122, 2.2, "#fef08a", "0.12"); lightHTML += makeDetailedBulbHTML(945 + t * 193, 126 + t * 122, 2.2, "#fef08a", "0.14"); }
-  for (let i = 0; i <= 20; i++) lightHTML += makeDetailedBulbHTML(775 + i * 17, 344, 2.0, "#93c5fd", "0.17");
-  for (let i = 0; i <= 10; i++) { lightHTML += makeDetailedBulbHTML(776, 250 + i * 19, 1.9, "#fef08a", "0.2"); lightHTML += makeDetailedBulbHTML(1114, 250 + i * 19, 1.9, "#fef08a", "0.5"); }
-  [[810, 272, 48, 44], [921, 272, 48, 44], [1032, 272, 48, 44], [810, 362, 58, 50], [1022, 362, 58, 50]].forEach(([x, y, w, h]) => {
-    for (let k = 0; k <= 4; k++) { lightHTML += makeDetailedBulbHTML(x + (k / 4) * w, y, 1.7, "#60a5fa", "0.3"); lightHTML += makeDetailedBulbHTML(x + (k / 4) * w, y + h, 1.7, "#60a5fa", "0.6"); }
+  // ACT 1+: Main eaves, porch eaves, dormers, center gable, bushes, wreath
+  for (let i = 0; i <= 24; i++) lightHTML += makeDetailedBulbHTML(826 + (i / 24) * 372, 282, 2.3, "#fef08a", (i * 0.14 % 1.5).toFixed(2));
+  for (let i = 0; i <= 24; i++) lightHTML += makeDetailedBulbHTML(862 + (i / 24) * 362, 386, 2.2, "#93c5fd", (i * 0.16 % 1.5).toFixed(2));
+  // Center gable + two dormers
+  for (let i = 0; i <= 8; i++) { const t = i / 8; lightHTML += makeDetailedBulbHTML(970 + t * 56, 276 - t * 70, 2.2, "#fef08a", "0.2"); lightHTML += makeDetailedBulbHTML(1026 + t * 56, 206 + t * 70, 2.2, "#fef08a", "0.4"); }
+  [[898, 200, 868, 230, 928, 230], [1120, 200, 1090, 230, 1150, 230]].forEach(([px, py, lx, ly, rx, ry]) => {
+    for (let i = 0; i <= 4; i++) { const t = i / 4; lightHTML += makeDetailedBulbHTML(lx + t * (px - lx), ly + t * (py - ly), 2.0, "#fef08a", "0.3"); lightHTML += makeDetailedBulbHTML(px + t * (rx - px), py + t * (ry - py), 2.0, "#fef08a", "0.5"); }
   });
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 10; i++) { lightHTML += makeDetailedBulbHTML(792 + i * 8.4, 440 + r * 6, 1.9, r % 2 ? "#fef08a" : "#60a5fa", "0.2"); lightHTML += makeDetailedBulbHTML(1022 + i * 8.4, 440 + r * 6, 1.9, r % 2 ? "#fef08a" : "#60a5fa", "0.5"); }
-  propHTML += `<circle cx="945" cy="390" r="13" fill="none" stroke="#22c55e" stroke-width="4.5" /><circle cx="945" cy="379" r="3.5" fill="#ef4444" /><g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="1095" cy="432" rx="13" ry="6" fill="none" stroke="#fef08a" stroke-width="2" /><line x1="1086" y1="436" x2="1084" y2="452" stroke="#fef08a" stroke-width="2" /><line x1="1104" y1="436" x2="1106" y2="452" stroke="#fef08a" stroke-width="2" /><path d="M 1084 428 L 1077 416 L 1071 417" fill="none" stroke="#fef08a" stroke-width="2" /><circle cx="1070" cy="417" r="2.2" fill="#ef4444" /></g>`;
+  // Porch railing & bushes
+  for (let i = 0; i <= 14; i++) lightHTML += makeDetailedBulbHTML(870 + (i / 14) * 140, 502, 2.0, "#60a5fa", "0.2");
+  for (let i = 0; i <= 12; i++) lightHTML += makeDetailedBulbHTML(1108 + (i / 12) * 124, 502, 2.0, "#60a5fa", "0.5");
+  propHTML += `<circle cx="1028" cy="436" r="12" fill="none" stroke="#22c55e" stroke-width="4" /><circle cx="1028" cy="426" r="3" fill="#ef4444" />`;
 
   if (act >= 2) {
-    for (let i = 0; i <= 26; i++) lightHTML += `<line x1="${752 + i * 14.8}" y1="248" x2="${752 + i * 14.8}" y2="${266 + (i % 3) * 6}" stroke="#93c5fd" stroke-width="2" class="twinkle" />`;
-    for (let r = 1; r <= 5; r++) { const f = r / 6, y = 244 - f * 114, hw = (1 - f) * 184; for (let k = 0; k <= 12; k++) lightHTML += makeDetailedBulbHTML(945 - hw + (k / 12) * (hw * 2), y, 1.9, r % 2 ? "#60a5fa" : "#fef08a", "0.4"); }
-    for (let tier = 0; tier < 6; tier++) { const f = tier / 6, y = 445 - f * 108, hw = (1 - f) * 32; for (let k = 0; k < 6; k++) { lightHTML += makeDetailedBulbHTML(718 - hw + (k / 5) * (hw * 2), y, 2.0, k % 2 ? "#ff4d4d" : "#3fb950", "0.3"); lightHTML += makeDetailedBulbHTML(1225 - hw + (k / 5) * (hw * 2), y, 2.0, k % 2 ? "#f0b429" : "#58a6ff", "0.6"); } }
-    propHTML += `<g><ellipse cx="835" cy="422" rx="23" ry="26" fill="#dc2626" /><rect x="813" y="420" width="44" height="7" fill="#111" /><rect x="830" y="418" width="10" height="11" fill="#facc15" /><circle cx="835" cy="386" r="14" fill="#fde68a" /><ellipse cx="835" cy="395" rx="12" ry="8" fill="#ffffff" /><polygon points="821,378 835,354 849,378" fill="#dc2626" /><rect x="820" y="375" width="30" height="5" rx="2" fill="#fff" /><circle cx="835" cy="352" r="5" fill="#fff" /><rect x="822" y="445" width="10" height="6" fill="#111" /><rect x="838" y="445" width="10" height="6" fill="#111" /></g>`;
+    // ACT 2: Hanging icicles, lit pine trees, & 12-ft Inflatable Santa!
+    for (let i = 0; i <= 24; i++) lightHTML += `<line x1="${862 + (i / 24) * 362}" y1="386" x2="${862 + (i / 24) * 362}" y2="${404 + (i % 3) * 6}" stroke="#93c5fd" stroke-width="2" class="twinkle" />`;
+    for (let tier = 0; tier < 6; tier++) {
+      const f = tier / 6, y = 524 - f * 136, hw = (1 - f) * 46;
+      for (let k = 0; k < 6; k++) lightHTML += makeDetailedBulbHTML(818 - hw + (k / 5) * (hw * 2), y, 2.2, k % 2 ? "#ff4d4d" : "#3fb950", "0.3");
+    }
+    for (let tier = 0; tier < 5; tier++) {
+      const f = tier / 5, y = 474 - f * 96, hw = (1 - f) * 30;
+      for (let k = 0; k < 5; k++) lightHTML += makeDetailedBulbHTML(752 - hw + (k / 4) * (hw * 2), y, 2.0, k % 2 ? "#f0b429" : "#58a6ff", "0.6");
+    }
+    propHTML += `<g><ellipse cx="925" cy="516" rx="23" ry="26" fill="#dc2626" /><rect x="903" y="514" width="44" height="7" fill="#111" /><rect x="920" y="512" width="10" height="11" fill="#facc15" /><circle cx="925" cy="480" r="14" fill="#fde68a" /><ellipse cx="925" cy="489" rx="12" ry="8" fill="#ffffff" /><polygon points="911,472 925,448 939,472" fill="#dc2626" /><rect x="910" y="469" width="30" height="5" rx="2" fill="#fff" /><circle cx="925" cy="446" r="5" fill="#fff" /><rect x="912" y="539" width="10" height="6" fill="#111" /><rect x="928" y="539" width="10" height="6" fill="#111" /></g>`;
   }
   if (act >= 3) {
-    for (let i = 0; i <= 14; i++) { const t = i / 14; lightHTML += makeDetailedBulbHTML(948 + t * 92, 128 + t * 20, 2.6, "#ff4d4d", "0.2"); }
-    [294, 324, 390, 420].forEach(y => { for (let i = 0; i <= 16; i++) lightHTML += makeDetailedBulbHTML(780 + i * 20.5, y, 2.0, i % 2 ? "#ff4d4d" : "#60a5fa", "0.3"); });
-    for (let r = 0; r < 4; r++) for (let i = 0; i <= 20; i++) lightHTML += makeDetailedBulbHTML(710 + i * 25, 464 + r * 9, 1.9, (i + r) % 2 ? "#fef08a" : "#60a5fa", "0.5");
-    propHTML += `<text x="945" y="218" fill="#60a5fa" font-size="28" font-weight="900" text-anchor="middle" filter="url(#bulb-glow)" class="twinkle">NOEL</text><polygon points="945,76 953,96 974,96 958,108 964,128 945,116 926,128 932,108 916,96 937,96" fill="#f0b429" filter="url(#bulb-glow)" class="twinkle" /><polygon class="spotlight-beam" points="990,440 910,10 1070,10" fill="url(#beamGrad)" /><polygon class="spotlight-beam-2" points="890,440 810,10 970,10" fill="url(#beamGrad)" /><rect x="976" y="434" width="28" height="14" fill="#475569" /><rect x="876" y="434" width="28" height="14" fill="#475569" />`;
+    // ACT 3: Roof ridge, neon NOEL, star topper, & dual sweeping airport spotlights!
+    for (let i = 0; i <= 20; i++) lightHTML += makeDetailedBulbHTML(792 + (i / 20) * 332, 190, 2.6, "#ff4d4d", "0.2");
+    for (let r = 0; r < 3; r++) for (let i = 0; i <= 18; i++) lightHTML += makeDetailedBulbHTML(820 + (i / 18) * 380, 548 + r * 12, 2.0, (i + r) % 2 ? "#fef08a" : "#60a5fa", "0.5");
+    propHTML += `<text x="1026" y="268" fill="#60a5fa" font-size="26" font-weight="900" text-anchor="middle" filter="url(#bulb-glow)" class="twinkle">NOEL</text><polygon points="1026,158 1034,178 1055,178 1039,190 1045,210 1026,198 1007,210 1013,190 997,178 1018,178" fill="#f0b429" filter="url(#bulb-glow)" class="twinkle" /><polygon class="spotlight-beam" points="960,510 880,10 1040,10" fill="url(#beamGrad)" /><polygon class="spotlight-beam-2" points="1140,510 1060,10 1220,10" fill="url(#beamGrad)" /><rect x="946" y="504" width="28" height="14" fill="#475569" /><rect x="1126" y="504" width="28" height="14" fill="#475569" />`;
   }
   props.innerHTML = propHTML; lights.innerHTML = lightHTML;
 }
@@ -1919,3 +1957,4 @@ requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
+
