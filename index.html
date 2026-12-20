@@ -929,58 +929,101 @@ function buildHouseSegments() {
 
   // 1. Main House Front Eave (4 strands)
   addSplit(118, 278, 434, 278, 4, 8);
+
   // 2. Front Bushes (4 strands)
   addSplit(112, 488, 200, 488, 1, 7);
   addSplit(114, 504, 198, 504, 1, 7);
   addSplit(306, 488, 428, 488, 1, 8);
   addSplit(308, 504, 426, 504, 1, 8);
-  // 3. Attached Garage Eave & Door Top (3 strands)
-  addSplit(442, 386, 602, 386, 2, 7);
-  addSplit(464, 406, 578, 406, 1, 8);
-  // 4. Porch Gable & Eaves (3 strands)
-  addSplit(205, 396, 260, 358, 1, 6);
-  addSplit(260, 358, 315, 396, 1, 6);
-  addSplit(205, 396, 315, 396, 1, 8);
-  // 5. Main Roof Ridge & Slopes (5 strands)
-  addSplit(166, 198, 468, 198, 3, 7);
-  addSplit(118, 278, 166, 198, 1, 7);
-  addSplit(434, 278, 468, 198, 1, 7);
-  // 6. Left Pine Tree (6 even wrap tiers)
+
+  // 3. Porch Gable, Columns & Doorway Frame (NO lights cutting across the door!)
+  addSplit(205, 396, 260, 358, 1, 6); // Porch gable left
+  addSplit(260, 358, 315, 396, 1, 6); // Porch gable right
+  addSplit(205, 396, 315, 396, 1, 8); // Porch eave
+  addSplit(216, 400, 216, 482, 1, 6); // Left porch column wrap
+  addSplit(304, 400, 304, 482, 1, 6); // Right porch column wrap
+  addSplit(244, 408, 276, 408, 1, 4); // Doorway top
+  addSplit(244, 408, 244, 480, 1, 6); // Doorway left
+  addSplit(276, 408, 276, 480, 1, 6); // Doorway right
+
+  // 4. Garage Eave, Doorway Trace & Vertical Garage Corners
+  addSplit(442, 386, 602, 386, 2, 7); // Garage eave
+  addSplit(464, 406, 578, 406, 1, 8); // Garage door top
+  addSplit(464, 406, 464, 498, 1, 7); // Garage door left
+  addSplit(578, 406, 578, 498, 1, 7); // Garage door right
+  addSplit(446, 388, 446, 498, 1, 7); // Vertical left of garage
+  addSplit(598, 388, 598, 498, 1, 7); // Vertical right of garage
+
+  // 5. Main Roof Ridge, Slopes & Chimney Trace
+  addSplit(166, 198, 468, 198, 3, 7); // Main ridge
+  addSplit(118, 278, 166, 198, 1, 7); // Left roof slope
+  addSplit(434, 278, 468, 198, 1, 7); // Right roof slope
+  addSplit(392, 168, 426, 168, 1, 4); // Chimney top
+  addSplit(395, 168, 395, 212, 1, 4); // Chimney left
+  addSplit(423, 168, 423, 212, 1, 4); // Chimney right
+
+  // 6. Side of House (Right Gable above Garage & Beside Garage)
+  addSplit(468, 198, 486, 278, 1, 6); // Side gable slope
+  addSplit(434, 278, 486, 278, 1, 5); // Side eave
+  addSplit(484, 278, 484, 330, 1, 5); // Side vertical corner
+  addSplit(438, 298, 482, 298, 1, 5); // Side wall row 1
+  addSplit(438, 322, 482, 322, 1, 5); // Side wall row 2
+  addSplit(438, 346, 466, 346, 1, 4); // Side wall row 3
+  addSplit(604, 324, 614, 386, 1, 5); // Beside garage side roof
+  addSplit(612, 388, 612, 492, 1, 7); // Beside garage vertical
+
+  // 7. Left Pine Tree (6 even wrap tiers)
   for (let tier = 0; tier < 6; tier++) {
     const f = tier / 6, y = 486 - f * 145, hw = (1 - f) * 44;
     addSplit(92 - hw, y, 92 + hw, y, 1, Math.max(3, Math.round(8 - tier)));
   }
-  // 7. Garage Roof Ridge & Slopes (3 strands)
+
+  // 8. Garage Roof Ridge & Slopes
   addSplit(468, 324, 604, 324, 1, 8);
   addSplit(442, 386, 468, 324, 1, 5);
   addSplit(602, 386, 604, 324, 1, 5);
-  // 8. Window Outlines (10 strands)
+
+  // 9. All Fences (Left Picket, Center Picket, Angled Side Fence, Back Fence)
+  addSplit(4,   530, 88,  530, 1, 7); // Left picket top
+  addSplit(4,   564, 88,  564, 1, 7); // Left picket lower
+  addSplit(548, 530, 738, 530, 2, 8); // Front-right picket top
+  addSplit(548, 566, 738, 566, 2, 8); // Front-right picket lower
+  addSplit(738, 530, 664, 446, 2, 7); // Angled side picket fence
+  addSplit(4,   436, 112, 436, 1, 7); // Back fence left
+  addSplit(614, 434, 728, 434, 1, 8); // Back fence behind garage
+
+  // 10. Window Outlines (10 strands)
   [[168, 298, 204, 348], [264, 298, 300, 348], [356, 298, 392, 348], [168, 406, 204, 456], [356, 406, 392, 456]]
     .forEach(([x1, y1, x2, y2]) => { addSplit(x1, y1, x2, y1, 1, 5); addSplit(x1, y2, x2, y2, 1, 5); });
-  // 9. Picket Fence Trim (2 strands)
-  addSplit(548, 530, 738, 530, 2, 7);
-  // 10. Main Roof Snow Shingle Fill Rows (18 strands)
+
+  // 11. Main Roof Snow Shingle Fill Rows (18 strands)
   for (let r = 1; r <= 6; r++) {
     const f = r / 7;
-    const y = 278 - f * 80;
-    const xL = 118 + f * 48;
-    const xR = 434 + f * 34;
-    addSplit(xL, y, xR, y, 3, 7);
+    addSplit(118 + f * 48, 278 - f * 80, 434 + f * 34, 278 - f * 80, 3, 7);
   }
-  // 11. Front Siding Horizontal Rows (18 strands)
-  [292, 320, 348, 376, 428, 462].forEach(y => addSplit(134, y, 422, y, 3, 7));
-  // 12. Garage Roof & Wall Fill (8 strands)
+
+  // 12. Front Siding Horizontal Rows (Split around the front porch/door so nothing crosses it!)
+  [292, 320, 348].forEach(y => addSplit(134, y, 422, y, 3, 7));
+  [424, 456].forEach(y => {
+    addSplit(134, y, 208, y, 1, 5); // Left of porch only
+    addSplit(312, y, 422, y, 1, 6); // Right of porch only
+  });
+
+  // 13. Garage Roof Fill (8 strands)
   for (let r = 1; r <= 4; r++) {
     const f = r / 5;
     addSplit(444 + f * 24, 386 - f * 62, 600, 386 - f * 62, 2, 6);
   }
-  // 13. Snowy Front Lawn Net-Lights (24 strands)
-  for (let r = 0; r < 6; r++) {
-    const y = 528 + r * 12;
-    addSplit(30, y, 520, y, 4, 8);
+
+  // 14. Snowy Front Lawn Net-Lights (Strictly on the left lawn — ZERO lights on the driveway!)
+  for (let r = 0; r < 5; r++) {
+    const y = 534 + r * 13;
+    addSplit(22, y, 332, y, 3, 7);
   }
+
   return segs;
 }
+
 const HOUSE_SEGMENTS = buildHouseSegments();
 
 function buildBlockSegments() {
@@ -1555,30 +1598,145 @@ function renderDecoQueue() {
 function renderInstalledDecos() {
   const layer = document.getElementById("your-decos-layer");
   let html = "";
-  // Leg Lamp in right 1st-floor window (356..392, 406..456)
-  if (state.installedDecos.includes("legLamp")) html += `<g filter="url(#bulb-glow)"><polygon points="362,428 386,428 381,412 367,412" fill="#fde047" stroke="#eab308" stroke-width="1.2" /><path d="M 374 428 L 374 446 L 378 451 L 371 453" fill="none" stroke="#fca5a5" stroke-width="3.6" stroke-linecap="round" /><rect x="367" y="452" width="14" height="3" fill="#1e293b" /></g>`;
-  // Candy Canes flanking porch walkway
-  if (state.installedDecos.includes("candyCanes")) [206, 308].forEach(x => { html += `<g filter="url(#bulb-glow)"><path d="M ${x} 538 L ${x} 500 C ${x} 488, ${x + 14} 488, ${x + 14} 500" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round" /><path d="M ${x} 538 L ${x} 500 C ${x} 488, ${x + 14} 488, ${x + 14} 500" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="5 5" stroke-linecap="round" /></g>`; });
-  // Blow-Mold Snowman on left snowy lawn
-  if (state.installedDecos.includes("snowman")) html += `<g><circle cx="170" cy="542" r="18" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><circle cx="170" cy="518" r="13" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><circle cx="170" cy="498" r="9.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5" /><rect x="158" y="507" width="24" height="5" rx="2.5" fill="#dc2626" /><polygon points="172,498 184,500 172,502" fill="#f97316" /><circle cx="167" cy="495" r="1.5" fill="#111" /><circle cx="173" cy="495" r="1.5" fill="#111" /><circle cx="170" cy="518" r="2" fill="#111" /><circle cx="170" cy="528" r="2" fill="#111" /><rect x="160" y="486" width="20" height="4" fill="#111" /><rect x="164" y="476" width="12" height="11" fill="#111" /></g>`;
-  // Animated Wireframe Reindeer near right lawn/driveway
-  if (state.installedDecos.includes("reindeer")) html += `<g filter="url(#bulb-glow)" class="twinkle"><ellipse cx="388" cy="534" rx="18" ry="8" fill="none" stroke="#fef08a" stroke-width="2.5" /><line x1="374" y1="540" x2="371" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="381" y1="542" x2="379" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="395" y1="542" x2="397" y2="562" stroke="#fef08a" stroke-width="2.5" /><line x1="401" y1="540" x2="405" y2="562" stroke="#fef08a" stroke-width="2.5" /><path d="M 403 528 L 413 510 L 422 512" fill="none" stroke="#fef08a" stroke-width="2.8" /><path d="M 411 510 L 407 497 M 412 508 L 418 497" stroke="#fef08a" stroke-width="2" /><circle cx="423" cy="512" r="2.8" fill="#ef4444" /></g>`;
-  // PVC Sidewalk Light Arches over porch walkway
-  if (state.installedDecos.includes("pvcArches")) html += `<g filter="url(#bulb-glow)"><path d="M 204 548 Q 260 432 316 548" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-dasharray="8 6" class="twinkle" /><path d="M 216 548 Q 260 450 304 548" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-dasharray="7 6" class="twinkle" /></g>`;
-  // 6-Ft Nutcracker Guard beside front porch steps
-  if (state.installedDecos.includes("nutcracker")) html += `<g><rect x="318" y="494" width="7" height="18" fill="#111" /><rect x="328" y="494" width="7" height="18" fill="#111" /><rect x="316" y="464" width="21" height="30" fill="#dc2626" stroke="#facc15" stroke-width="1.5" /><rect x="316" y="480" width="21" height="4.5" fill="#111" /><rect x="323" y="479" width="7" height="6.5" fill="#facc15" /><rect x="319" y="448" width="15" height="16" fill="#fde68a" /><circle cx="323" cy="454" r="1.5" fill="#111" /><circle cx="330" cy="454" r="1.5" fill="#111" /><rect x="320" y="459" width="13" height="3" fill="#fff" /><rect x="317" y="432" width="19" height="16" fill="#1e293b" /><polygon points="317,432 321,424 326,432 331,424 336,432" fill="#facc15" /></g>`;
-  // Glowing Nativity Scene on far-left lawn
-  if (state.installedDecos.includes("nativity")) html += `<g filter="url(#bulb-glow)"><polygon points="56,568 56,528 96,502 136,528 136,568" fill="rgba(15,23,42,0.85)" stroke="#f0b429" stroke-width="3" /><circle cx="80" cy="544" r="5.5" fill="#fde68a" /><rect x="75" y="550" width="10" height="17" fill="#93c5fd" /><circle cx="112" cy="544" r="5.5" fill="#fde68a" /><rect x="107" y="550" width="10" height="17" fill="#a78bfa" /><ellipse cx="96" cy="561" rx="8" ry="4.5" fill="#fef08a" /><polygon points="96,482 99,491 108,491 101,496 104,505 96,500 88,505 91,496 84,491 93,491" fill="#fef08a" class="twinkle" /></g>`;
-  // Roofline Glowing Sleigh on main snowy roof
-  if (state.installedDecos.includes("roofSleigh")) html += `<g filter="url(#bulb-glow)" class="twinkle"><path d="M 290 248 Q 325 254 364 238" fill="none" stroke="#f0b429" stroke-width="3" /><path d="M 296 244 L 302 222 Q 318 236 338 230 L 352 216 L 356 236 Z" fill="#dc2626" stroke="#f0b429" stroke-width="2" /><circle cx="322" cy="218" r="7" fill="#fde68a" /><polygon points="315,215 322,203 329,215" fill="#dc2626" /></g>`;
-  // Giant Rooftop JOY Sign on main roof
-  if (state.installedDecos.includes("joySign")) html += `<g filter="url(#bulb-glow)"><rect x="172" y="218" width="84" height="38" rx="5" fill="rgba(127,29,29,0.88)" stroke="#fef08a" stroke-width="2.5" /><text x="214" y="247" fill="#ff4d4d" font-size="28" font-weight="900" text-anchor="middle" class="twinkle">JOY</text></g>`;
-  // 20-Ft Mega-Tree Frame over the left pine / yard
-  if (state.installedDecos.includes("megaTree")) html += `<g filter="url(#bulb-glow)"><polygon points="622,315 582,492 662,492" fill="rgba(20,83,45,0.8)" stroke="#22c55e" stroke-width="3" /><line x1="622" y1="320" x2="592" y2="490" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="612" y2="490" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="632" y2="490" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><line x1="622" y1="320" x2="652" y2="490" stroke="#f778ba" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" /><polygon points="622,294 627,306 639,306 629,313 633,325 622,318 611,325 615,313 605,306 617,306" fill="#fef08a" class="twinkle" /></g>`;
+
+  // 1. Leg Lamp in right 1st-floor window
+  if (state.installedDecos.includes("legLamp")) {
+    html += `<g filter="url(#bulb-glow)">
+      <polygon points="362,428 386,428 381,412 367,412" fill="#fde047" stroke="#0b0806" stroke-width="1.2" />
+      <line x1="364" y1="428" x2="384" y2="428" stroke="#b45309" stroke-width="2" stroke-dasharray="2 2" />
+      <path d="M 374 428 L 374 446 L 378 451 L 371 453" fill="none" stroke="#fca5a5" stroke-width="3.8" stroke-linecap="round" />
+      <rect x="367" y="452" width="14" height="3.5" fill="#111" />
+    </g>`;
+  }
+
+  // 2. Striped Candy Cane Stakes flanking porch steps
+  if (state.installedDecos.includes("candyCanes")) {
+    [202, 310].forEach(x => {
+      html += `<g filter="url(#bulb-glow)">
+        <path d="M ${x} 538 L ${x} 498 C ${x} 485, ${x + 15} 485, ${x + 15} 498" fill="none" stroke="#0b0806" stroke-width="8" stroke-linecap="round" />
+        <path d="M ${x} 538 L ${x} 498 C ${x} 485, ${x + 15} 485, ${x + 15} 498" fill="none" stroke="#ef4444" stroke-width="5.2" stroke-linecap="round" />
+        <path d="M ${x} 538 L ${x} 498 C ${x} 485, ${x + 15} 485, ${x + 15} 498" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-dasharray="5 5" stroke-linecap="round" />
+      </g>`;
+    });
+  }
+
+  // 3. Detailed Inked Blow-Mold Snowman (left snowy lawn)
+  if (state.installedDecos.includes("snowman")) {
+    html += `<g>
+      <ellipse cx="168" cy="560" rx="22" ry="6" fill="rgba(15,23,42,0.35)" />
+      <circle cx="168" cy="542" r="19" fill="#f1f5f9" stroke="#0b0806" stroke-width="2" />
+      <circle cx="168" cy="517" r="14" fill="#f8fafc" stroke="#0b0806" stroke-width="2" />
+      <circle cx="168" cy="496" r="10.5" fill="#ffffff" stroke="#0b0806" stroke-width="2" />
+      <path d="M 155 505 Q 168 511 181 505 L 180 511 Q 168 516 156 511 Z" fill="#dc2626" stroke="#0b0806" stroke-width="1.5" />
+      <path d="M 176 508 L 182 526 L 175 526 L 172 510 Z" fill="#dc2626" stroke="#0b0806" stroke-width="1.5" />
+      <polygon points="170,496 184,499 170,501" fill="#f97316" stroke="#0b0806" stroke-width="1.2" />
+      <circle cx="164" cy="493" r="1.6" fill="#0b0806" /><circle cx="171" cy="493" r="1.6" fill="#0b0806" />
+      <circle cx="168" cy="518" r="2.2" fill="#0b0806" /><circle cx="168" cy="527" r="2.2" fill="#0b0806" />
+      <rect x="155" y="484" width="26" height="4.5" rx="2" fill="#1e293b" stroke="#0b0806" stroke-width="1.5" />
+      <rect x="160" y="471" width="16" height="14" fill="#1e293b" stroke="#0b0806" stroke-width="1.5" />
+      <rect x="160" y="480" width="16" height="3.5" fill="#dc2626" />
+    </g>`;
+  }
+
+  // 4. Glowing Wireframe Reindeer (front-left lawn near walkway)
+  if (state.installedDecos.includes("reindeer")) {
+    html += `<g filter="url(#bulb-glow)" class="twinkle">
+      <ellipse cx="332" cy="542" rx="18" ry="8" fill="rgba(254,240,138,0.18)" stroke="#fef08a" stroke-width="2.5" />
+      <line x1="318" y1="548" x2="315" y2="570" stroke="#fef08a" stroke-width="2.5" />
+      <line x1="325" y1="550" x2="323" y2="570" stroke="#fef08a" stroke-width="2.5" />
+      <line x1="339" y1="550" x2="341" y2="570" stroke="#fef08a" stroke-width="2.5" />
+      <line x1="345" y1="548" x2="349" y2="570" stroke="#fef08a" stroke-width="2.5" />
+      <path d="M 347 536 L 357 518 L 366 520" fill="none" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M 355 518 L 351 505 M 356 516 L 362 505" stroke="#fef08a" stroke-width="2" />
+      <circle cx="367" cy="520" r="3" fill="#ef4444" />
+    </g>`;
+  }
+
+  // 5. PVC Light Tunnel Arches OVER THE DRIVEWAY (3-arch perspective tunnel!)
+  if (state.installedDecos.includes("pvcArches")) {
+    html += `<g filter="url(#bulb-glow)">
+      <!-- Back Arch -->
+      <path d="M 432 518 Q 505 426 578 518" fill="none" stroke="#163621" stroke-width="5.5" />
+      <path d="M 432 518 Q 505 426 578 518" fill="none" stroke="#58a6ff" stroke-width="4" stroke-dasharray="6 6" class="twinkle" />
+      <!-- Middle Arch -->
+      <path d="M 404 554 Q 486 440 568 554" fill="none" stroke="#163621" stroke-width="6.5" />
+      <path d="M 404 554 Q 486 440 568 554" fill="none" stroke="#22c55e" stroke-width="4.8" stroke-dasharray="7 6" class="twinkle" />
+      <!-- Front Arch -->
+      <path d="M 372 594 Q 466 458 560 594" fill="none" stroke="#163621" stroke-width="7.5" />
+      <path d="M 372 594 Q 466 458 560 594" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-dasharray="8 6" class="twinkle" />
+    </g>`;
+  }
+
+  // 6. Detailed Inked 6-Ft Nutcracker Guard (beside porch steps)
+  if (state.installedDecos.includes("nutcracker")) {
+    html += `<g>
+      <rect x="318" y="496" width="24" height="6" rx="2" fill="#78350f" stroke="#0b0806" stroke-width="1.5" />
+      <rect x="322" y="478" width="6.5" height="18" fill="#111" stroke="#0b0806" stroke-width="1.2" />
+      <rect x="331.5" y="478" width="6.5" height="18" fill="#111" stroke="#0b0806" stroke-width="1.2" />
+      <rect x="319" y="448" width="22" height="30" rx="2" fill="#dc2626" stroke="#0b0806" stroke-width="1.8" />
+      <line x1="323" y1="455" x2="337" y2="455" stroke="#facc15" stroke-width="2" />
+      <line x1="323" y1="461" x2="337" y2="461" stroke="#facc15" stroke-width="2" />
+      <rect x="319" y="466" width="22" height="4.5" fill="#111" />
+      <rect x="326.5" y="465" width="7" height="6.5" fill="#facc15" stroke="#0b0806" stroke-width="1" />
+      <rect x="322" y="432" width="16" height="16" rx="2" fill="#fde68a" stroke="#0b0806" stroke-width="1.5" />
+      <circle cx="326.5" cy="438" r="1.5" fill="#0b0806" /><circle cx="333.5" cy="438" r="1.5" fill="#0b0806" />
+      <path d="M 323 443 Q 330 446 337 443" fill="none" stroke="#fff" stroke-width="2.5" />
+      <rect x="320" y="416" width="20" height="16" rx="2" fill="#1e293b" stroke="#0b0806" stroke-width="1.8" />
+      <polygon points="320,416 324,408 330,416 336,408 340,416" fill="#facc15" stroke="#0b0806" stroke-width="1.2" />
+    </g>`;
+  }
+
+  // 7. Detailed Glowing Nativity Stable (far-left lawn)
+  if (state.installedDecos.includes("nativity")) {
+    html += `<g filter="url(#bulb-glow)">
+      <polygon points="48,572 48,528 92,498 136,528 136,572" fill="#1c140e" stroke="#0b0806" stroke-width="3" />
+      <polygon points="48,572 48,528 92,498 136,528 136,572" fill="none" stroke="#f0b429" stroke-width="2.5" />
+      <circle cx="74" cy="544" r="6" fill="#fde68a" /><path d="M 66 570 L 68 551 L 80 551 L 82 570 Z" fill="#60a5fa" />
+      <circle cx="110" cy="544" r="6" fill="#fde68a" /><path d="M 102 570 L 104 551 L 116 551 L 118 570 Z" fill="#a78bfa" />
+      <ellipse cx="92" cy="563" rx="9" ry="5" fill="#fef08a" />
+      <polygon points="92,476 95,486 105,486 97,492 100,502 92,496 84,502 87,492 79,486 89,486" fill="#fef08a" class="twinkle" />
+    </g>`;
+  }
+
+  // 8. Roofline Glowing Sleigh (centered on main snowy roof)
+  if (state.installedDecos.includes("roofSleigh")) {
+    html += `<g filter="url(#bulb-glow)" class="twinkle">
+      <path d="M 236 254 Q 278 262 326 244" fill="none" stroke="#f0b429" stroke-width="3.5" stroke-linecap="round" />
+      <path d="M 244 250 L 252 224 Q 272 240 296 234 L 314 218 L 318 242 Z" fill="#dc2626" stroke="#0b0806" stroke-width="2" />
+      <path d="M 244 250 L 252 224 Q 272 240 296 234 L 314 218 L 318 242 Z" fill="none" stroke="#f0b429" stroke-width="1.8" />
+      <circle cx="276" cy="220" r="8" fill="#fde68a" stroke="#0b0806" stroke-width="1.5" />
+      <polygon points="268,216 276,202 284,216" fill="#dc2626" stroke="#0b0806" stroke-width="1.5" />
+      <circle cx="276" cy="201" r="2.5" fill="#fff" />
+    </g>`;
+  }
+
+  // 9. Giant Rooftop 'JOY' Sign (MOVED TO GARAGE ROOF!)
+  if (state.installedDecos.includes("joySign")) {
+    html += `<g filter="url(#bulb-glow)">
+      <rect x="478" y="334" width="90" height="40" rx="6" fill="#7f1d1d" stroke="#0b0806" stroke-width="3" />
+      <rect x="481" y="337" width="84" height="34" rx="4" fill="none" stroke="#fef08a" stroke-width="2" stroke-dasharray="4 3" />
+      <text x="523" y="364" fill="#fef08a" font-size="28" font-weight="900" text-anchor="middle" class="twinkle">JOY</text>
+    </g>`;
+  }
+
+  // 10. 20-Ft Mega-Tree Frame (next to garage)
+  if (state.installedDecos.includes("megaTree")) {
+    html += `<g filter="url(#bulb-glow)">
+      <polygon points="622,315 582,492 662,492" fill="rgba(16,66,36,0.85)" stroke="#0b0806" stroke-width="3" />
+      <polygon points="622,315 582,492 662,492" fill="none" stroke="#22c55e" stroke-width="2" />
+      <line x1="622" y1="320" x2="592" y2="490" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" />
+      <line x1="622" y1="320" x2="612" y2="490" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" />
+      <line x1="622" y1="320" x2="632" y2="490" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" />
+      <line x1="622" y1="320" x2="652" y2="490" stroke="#f778ba" stroke-width="2.5" stroke-dasharray="4 4" class="twinkle" />
+      <polygon points="622,294 627,306 639,306 629,313 633,325 622,318 611,325 615,313 605,306 617,306" fill="#fef08a" class="twinkle" />
+    </g>`;
+  }
+
   if (state.installedDecos.includes("streetCanopy")) html += `<g filter="url(#bulb-glow)"><path d="M -420 290 Q 640 40 1780 290" fill="none" stroke="#fef08a" stroke-width="4" stroke-dasharray="10 10" class="twinkle" /><path d="M -420 315 Q 640 75 1780 315" fill="none" stroke="#58a6ff" stroke-width="3.5" stroke-dasharray="10 10" class="twinkle" /></g>`;
   if (state.installedDecos.includes("iceRink")) html += `<ellipse cx="640" cy="655" rx="220" ry="26" fill="rgba(147, 197, 253, 0.78)" stroke="#ffffff" stroke-width="3" />`;
   layer.innerHTML = html;
 }
+
 
 function renderAerialTownMap() {
   const lotsLayer = document.getElementById("aerial-lots-layer"), lightsLayer = document.getElementById("aerial-lights-layer"), halo = document.getElementById("aerial-city-halo");
